@@ -1,6 +1,8 @@
-\# Schema findings: healthcare\_core.db
+**NOTE:** Decisions on how to handle these findings are recorded in `DECISION\\\_LOG.md`.
 
 
+
+**# Schema findings: healthcare\_core.db (SQL)**
 
 The database has two tables: `raw\_encounter\_ledger` (2,030,000 visits) and `clinic\_capacity\_roster` (9,240 shifts). The roster is clean. The ledger has six problems to fix before analysis.
 
@@ -10,9 +12,7 @@ To regenerate the full column summary, run `python src/explore\_schema.py` (it w
 
 
 
-\## Problems found in the ledger
-
-
+**## Problems found in the ledger**
 
 1\. \*\*Duplicate visits.\*\* 30,000 appointment IDs appear more than once.
 
@@ -40,9 +40,7 @@ To regenerate the full column summary, run `python src/explore\_schema.py` (it w
 
 
 
-\## Useful context
-
-
+**## Useful context**
 
 \- \*\*Locations:\*\* 7 cities in 7 countries (Accra, Cairo, Casablanca, Johannesburg, Kigali, Lagos, Nairobi), across 4 time zones.
 
@@ -52,11 +50,9 @@ To regenerate the full column summary, run `python src/explore\_schema.py` (it w
 
 
 
-\## How the data sources link
+**## How the data sources link**
 
-
-
-Every source links back to the ledger's `appointment\_id`, but each uses a different name for it:
+7\. Every source links back to the ledger's `appointment\_id`, but each uses a different name for it:
 
 
 
@@ -76,9 +72,7 @@ Every source links back to the ledger's `appointment\_id`, but each uses a diffe
 
 
 
-\## Still to check
-
-
+**## Still to check**
 
 \*\*In the ledger (cleaning task):\*\*
 
