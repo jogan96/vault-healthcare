@@ -1,0 +1,12 @@
+pandas>=2.0
+numpy
+pyarrow
+jupyter
+matplotlib
+seaborn
+plotly
+scikit-learn
+streamlit
+requests
+holidays
+python-dotenv
