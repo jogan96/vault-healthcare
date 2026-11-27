@@ -54,3 +54,29 @@ Run `python src/explore\_schema.py` to regenerate `schema\_overview.md`.
 
 | clinic\_capacity\_roster | clinic\_code + roster\_date + shift\_window | clinic\_code + date and shift of scheduled\_timestamp |
 
+
+
+\## Still to check
+
+| Item | Source | When |
+
+| --- | --- | --- |
+
+| Time zone of ledger timestamps (local per clinic, or one standard?) | raw\_encounter\_ledger | Cleaning task |
+
+| Clinic conflicts after upper-casing clinic\_code (current 0 was measured on mixed-case codes) | raw\_encounter\_ledger | Cleaning task |
+
+| Appointments scheduled outside 07:00 to 19:00 shifts | raw\_encounter\_ledger | Cleaning task |
+
+| Null check-in and consult timestamps match No\_Show / Left\_Without\_Seen status | raw\_encounter\_ledger | Cleaning task |
+
+| Semicolon delimiter and upper-case LAB\_ORDER\_ID | diagnostic\_lab\_turnaround.csv | CSV ingestion |
+
+| facility\_code casing matches clinic\_code | diagnostic\_lab\_turnaround.csv | CSV ingestion |
+
+| appt\_ref, encounter\_id, visit\_id formats match appointment\_id | All three CSVs | CSV ingestion |
+
+| Nested metadata, tz\_offset conversion, clinic code match | triage\_kiosk\_events.jsonl | JSONL parsing |
+
+| Left\_Without\_Seen vs LWBS\_EXIT\_DETECTED agreement | Ledger + kiosk | JSONL parsing |
+
