@@ -2,81 +2,101 @@
 
 
 
-Run `python src/explore\_schema.py` to regenerate `schema\_overview.md`.
+The database has two tables: `raw\_encounter\_ledger` (2,030,000 visits) and `clinic\_capacity\_roster` (9,240 shifts). The roster is clean. The ledger has six problems to fix before analysis.
 
 
 
-\## Data quality issues found
-
-| # | Issue | Evidence | Planned fix |
-
-| --- | --- | --- | --- |
-
-| 1 | Duplicate appointments | 2,030,000 rows, 2,000,000 unique appointment\_id (30,000 duplicates) | Check exact vs conflicting duplicates; define keep rule |
-
-| 2 | Clinic code casing | 24 codes in ledger = 12 codes in upper and lower case; roster upper case only | Convert to upper case |
-
-| 3 | Mixed timestamp formats | scheduled\_timestamp is DD/MM/YYYY HH:MM; other timestamps ISO | Parse with dayfirst=True; log parse failures |
-
-| 4 | Inconsistent gender labels | F, Female, M, Male; 2.1% null | Map to F/M; nulls to Unknown |
-
-| 5 | Conflicting patient details | 89 patients with differing birth\_year/gender across visits | Re-check after fix 4; then most frequent value |
-
-| 6 | Missing insurance\_plan | 4.0% null | Keep as Unknown; note in decision log |
+To regenerate the full column summary, run `python src/explore\_schema.py` (it writes `schema\_overview.md`).
 
 
 
-\## Context
-
-\- 7 cities in 7 countries: Accra, Cairo, Casablanca, Johannesburg, Kigali, Lagos, Nairobi. Clinics span four time zones.
-
-\- Date range: 2025-11-01 to 2026-11-20.
-
-\- Shifts: Morning\_07\_13 and Afternoon\_13\_19; some consultations end after 19:00.
-
-\- Roster is clean: no duplicates or nulls on (roster\_date, clinic\_code, shift\_window).
+\## Problems found in the ledger
 
 
 
-\## Keys and relationships
+1\. \*\*Duplicate visits.\*\* 30,000 appointment IDs appear more than once.
 
-| Source | Column | Links to raw\_encounter\_ledger |
+&#x20;  \*Fix:\* keep one row per appointment (rule to be set after checking the duplicates).
+
+2\. \*\*Clinic codes in two cases.\*\* The 12 clinics appear as 24 codes, e.g. `CLN-LAG-01` and `cln-lag-01`.
+
+&#x20;  \*Fix:\* convert to upper case to match the roster.
+
+3\. \*\*Two date formats.\*\* `scheduled\_timestamp` is day/month/year (`31/12/2025 18:45`); the other timestamps are year-month-day.
+
+&#x20;  \*Fix:\* read it as day-first.
+
+4\. \*\*Gender written four ways.\*\* `F`, `Female`, `M`, `Male`; 2.1% blank.
+
+&#x20;  \*Fix:\* use `F` and `M`; blanks become `Unknown`.
+
+5\. \*\*89 patients with conflicting details.\*\* Their birth year or gender differs between visits.
+
+&#x20;  \*Fix:\* re-check after fixing gender; then use each patient's most common value.
+
+6\. \*\*Missing insurance plan.\*\* 4% of visits are blank.
+
+&#x20;  \*Fix:\* label as `Unknown`.
+
+
+
+\## Useful context
+
+
+
+\- \*\*Locations:\*\* 7 cities in 7 countries (Accra, Cairo, Casablanca, Johannesburg, Kigali, Lagos, Nairobi), across 4 time zones.
+
+\- \*\*Dates:\*\* 1 Nov 2025 to 20 Nov 2026.
+
+\- \*\*Shifts:\*\* morning 07:00–13:00 and afternoon 13:00–19:00. Some consultations finish after 19:00.
+
+
+
+\## How the data sources link
+
+
+
+Every source links back to the ledger's `appointment\_id`, but each uses a different name for it:
+
+
+
+| Source | Appointment key | Other link |
 
 | --- | --- | --- |
 
-| sms\_reminder\_dispatch.csv | appt\_ref / patient\_ref | appointment\_id / patient\_id |
+| SMS reminders | `appt\_ref` | `patient\_ref` = `patient\_id` |
 
-| diagnostic\_lab\_turnaround.csv | encounter\_id / facility\_code | appointment\_id / clinic\_code |
+| Lab turnaround | `encounter\_id` | `facility\_code` = `clinic\_code` |
 
-| hmo\_claims\_rejections.csv | visit\_id | appointment\_id |
+| HMO claims | `visit\_id` | |
 
-| triage\_kiosk\_events.jsonl | appointment\_id / metadata clinic code | appointment\_id / clinic\_code |
+| Kiosk events | `appointment\_id` | clinic code inside `metadata` |
 
-| clinic\_capacity\_roster | clinic\_code + roster\_date + shift\_window | clinic\_code + date and shift of scheduled\_timestamp |
+| Capacity roster | none | `clinic\_code` + date + shift |
 
 
 
 \## Still to check
 
-| Item | Source | When |
 
-| --- | --- | --- |
 
-| Time zone of ledger timestamps (local per clinic, or one standard?) | raw\_encounter\_ledger | Cleaning task |
+\*\*In the ledger (cleaning task):\*\*
 
-| Clinic conflicts after upper-casing clinic\_code (current 0 was measured on mixed-case codes) | raw\_encounter\_ledger | Cleaning task |
+\- What time zone the timestamps are in.
 
-| Appointments scheduled outside 07:00 to 19:00 shifts | raw\_encounter\_ledger | Cleaning task |
+\- Clinic details still match after fixing the code casing.
 
-| Null check-in and consult timestamps match No\_Show / Left\_Without\_Seen status | raw\_encounter\_ledger | Cleaning task |
+\- Appointments booked outside 07:00–19:00.
 
-| Semicolon delimiter and upper-case LAB\_ORDER\_ID | diagnostic\_lab\_turnaround.csv | CSV ingestion |
+\- Blank check-in times line up with no-shows and walkouts.
 
-| facility\_code casing matches clinic\_code | diagnostic\_lab\_turnaround.csv | CSV ingestion |
 
-| appt\_ref, encounter\_id, visit\_id formats match appointment\_id | All three CSVs | CSV ingestion |
 
-| Nested metadata, tz\_offset conversion, clinic code match | triage\_kiosk\_events.jsonl | JSONL parsing |
+\*\*In the other files (ingestion tasks):\*\*
 
-| Left\_Without\_Seen vs LWBS\_EXIT\_DETECTED agreement | Ledger + kiosk | JSONL parsing |
+\- Lab CSV: semicolon separator, upper-case `LAB\_ORDER\_ID`, clinic code casing.
+
+\- All three CSVs: appointment keys use the same format as `appointment\_id`.
+
+\- Kiosk JSONL: nested `metadata`, time zone conversion, walkout events vs `Left\_Without\_Seen`.
 
