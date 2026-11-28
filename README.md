@@ -32,6 +32,18 @@ Decision-support tool for outpatient clinics: understanding no-shows, waiting-ro
 
 | `app/` | Streamlit app |
 
+## Before you start
+
+
+
+You need:
+
+\- \*\*Git\*\*: check with `git --version`. If it's not recognised, install it from \[git-scm.com](https://git-scm.com), then reopen your terminal.
+
+\- \*\*Python 3.10 or newer\*\*: check with `python --version`. If needed, install from \[python.org](https://www.python.org) and tick \*\*"Add python.exe to PATH"\*\* during setup.
+
+\- \*\*Access to the team Google Drive\*\* for the data files.
+
 
 
 \## Setup
