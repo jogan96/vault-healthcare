@@ -30,10 +30,31 @@ Entries DE-01 to DE-09 are recorded by Jessica (data engineering). Evidence: doc
 
 ## 2. KPI & Metric Definitions
 
-*To be completed. Metric definitions are drafted by Hawa and Stella and signed off by Sewa.*
+Full definitions, fields and edge cases: `docs/metric_definitions.md`. All metrics use the de-duplicated ledger. Walk-ins are excluded from booking-based metrics. Durations are reported as median and P90.
 
-- **Primary Business Metric:** [Define exact formula and business rationale]
-- **Secondary Operational Metrics:** [Define formulas]
+- **Primary Business Metric:** No-Show Rate = `count(No_Show) / count(non-Walk_In appointments)`. No-shows drive idle specialist hours and are the headline problem in the case study (about 24% of appointments end in no-shows or last-minute cancellations).
+- **Secondary Operational Metrics:**
+  - **Walkout Rate:** `count(Left_Without_Seen) / count(checked-in patients)`
+  - **Reminder Reschedule Rate** (reminder-based signal, reported separately from no-show): `count(RESCHEDULE_REQ) / count(Delivered reminders)`
+  - **Wait Time:** `consult_start - checkin` in minutes, Completed visits only
+  - **Lab Turnaround:** `result_ready_ts - sample_collected_ts` in minutes, all orders, with downtime orders shown beside it; by panel
+  - **Utilisation:** `consult minutes / (active_doctors x (360 - system_outage_mins))` per clinic, date and shift; room time as secondary
+  - **Capacity Lost to No-Shows:** `count(No_Show) x clinic median consult minutes / 60`, in specialist hours
+
+### Metric decisions
+
+| Date | Decision / Assumption | Alternatives Considered | Rationale & Impact | Owner |
+|---|---|---|---|---|
+| 2026-11-29 | No-show rate excludes `Walk_In` from the denominator. | Include all appointments | A walk-in has no booking to miss, so including them dilutes the rate. The overall rate is shown beside it. | @github-handle |
+| 2026-11-29 | `Left_Without_Seen` is a separate walkout rate, not part of no-show. | Merge into no-show or into "attrition" | These patients attended. The cause (waiting) differs from a missed appointment, and merging would hide it. By the ledger null counts they are only about 0.5% of rows, so they cannot explain a 24% figure. | @github-handle |
+| 2026-11-29 | `No_Show` is the working measure of "unnotified no-shows or last-minute cancellations". Reschedule rate is reported separately, under its own name. | Infer cancellations from `No_Show` rows with a reminder reply; use `lead_time_hours` as notice | The ledger records one outcome for a missed booking and no separate cancellation event, and the kiosk has no cancel event type. `lead_time_hours` is send time, not reply time, so a "late" cutoff cannot be applied. | @github-handle |
+| 2026-11-29 | Reminders with `Failed_DND` or `Undelivered` are excluded from response-based metrics. | Keep all rows | Some failed messages show a `CONFIRMED` reply, which is impossible. Keeping them would inflate response rates. | @github-handle |
+| 2026-11-29 | Wait time and lab turnaround are reported as median and P90. | Mean only | A few extreme values distort the mean. P90 shows the experience of the worst-served patients. | @github-handle |
+| 2026-11-29 | Wait time runs from check-in to consult start. Adjusted clinic delay (`consult_start - max(checkin, scheduled)`) is secondary. | Measure from scheduled time only | Early arrivals are not clinic delay. Check-in is when the patient starts waiting in the clinic. | @github-handle |
+| 2026-11-29 | Lab turnaround headline includes all orders. Analyzer downtime orders are reported beside it. | Exclude downtime from the headline | Patients wait for results whatever the cause. Excluding downtime would understate their experience. The split still shows how much is equipment. | @github-handle |
+| 2026-11-29 | Utilisation uses doctor time as primary capacity and room time as secondary. Shift assigned by consult start. Outage minutes subtracted from the shift. | Rooms as primary capacity | The brief is about idle specialist hours and the numerator is time. To be confirmed by checking the share of shifts where `active_doctors < consultation_rooms`. If rooms are the binding limit, switch primary. | @github-handle |
+| 2026-11-29 | Add "capacity lost to no-shows" in specialist hours. | Report the rate only | A rate is hard for leadership to act on. Hours translate no-shows into idle clinician time. It is an estimate and assumes the slot could not be refilled. | @github-handle |
+| 2026-11-29 | Segments with n < 30 are suppressed. Counts are shown beside every rate. | Show all segments | Small cells produce unstable rates and misleading clinic comparisons. | @github-handle |
 
 ---
 
@@ -54,6 +75,21 @@ Entries DE-01 to DE-09 are recorded by Jessica (data engineering). Evidence: doc
 - Weather is per city, not per clinic (DE-09).
 - SMS records cover only about 16% of appointments, lab 7% and HMO 4%, so signals from those sources describe a minority of patients.
 - Wait time and consultation length exist only for completed visits.
+- **Late cancellations are not recorded separately.** The brief's "no-shows or last-minute cancellations" maps to the single `No_Show` status, so the two cannot be split. Kiosk events have no cancellation type either. The reschedule rate gives a partial view from reminder replies.
+- **The 24% figure is a sanity check, not a target.** The ledger's `No_Show` rate is compared against it, and any gap is reported with the likely reason.
+- **Wait time understates congestion.** Walkouts have no consultation start, so the longest waiters are missing. The walkout rate is reported beside it.
+- **Timezone is unverified.** Timestamps are assumed to be local clinic time across 4 time zones. If the ledger mixes local and UTC, wait figures could be off by whole hours.
+- **Utilisation is an approximation.** Consult minutes are not total doctor working time. Consults running past 19:00 are counted in their start shift, and values above 100% are flagged, not corrected. `active_nurses` is not used.
+- **No official lab turnaround target exists.** Slow orders are flagged against a team-chosen benchmark per panel.
+- **Duplicate handling affects every rate.** 30,000 duplicate IDs are removed, and the keep rule changes counts if duplicates conflict.
+
+**Next steps**
+
+1. Check timezones by comparing kiosk `tz_offset` with the ledger timestamps before reporting wait times.
+2. Use kiosk `LWBS_EXIT_DETECTED` events to estimate how long walkouts waited.
+3. Test whether SMS lead time and reply (`CONFIRMED` vs `NO_REPLY`) predict no-shows, and recommend reminder timing from it.
+4. Compare `active_doctors` with `consultation_rooms` per shift to confirm the primary capacity unit.
+5. Add external context (public holidays, weather, transport) and test its effect on no-shows.
 
 ---
 
@@ -81,7 +117,7 @@ Owner: Sewa (@sewaesque).
 
 ## 6. Change History
 
-
 | Date | Change | By |
 |---|---|---|
 | 2026-11-29 | Restructured to the programme template; added governance section and DE-01 to DE-09 | @sewaesque |
+| 2026-11-29 | Added metric definitions, metric decisions, and known limitations/next steps | @Hawa-Hardy |
