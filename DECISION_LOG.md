@@ -1,6 +1,6 @@
 # Engineering & Analytical Decision Log
 
-**Team Name:** Team Journey
+**Team Name:** Team Jessy
 **Industry Track:** Healthcare & Life Sciences
 
 **Project:** Outpatient Clinic Capacity, No-Shows & Turnaround Bottlenecks
@@ -81,9 +81,6 @@ Owner: Sewa (@sewaesque).
 ## 6. Change History
 
 
-| Date | Change | By |
-|---|---|---|
-| 2026-11-29 | Restructured to the programme template; added governance section and DE-01 to DE-09 | @sewaesque |
 | Date | Change | By |
 |---|---|---|
 | 2026-11-29 | Restructured to the programme template; added governance section and DE-01 to DE-09 | @sewaesque |
