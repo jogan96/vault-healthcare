@@ -6,3 +6,15 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 docs/*.pdf
+
+# Data files anywhere in the repo
+*.db
+*.csv
+*.jsonl
+*.zip
+*.parquet
+
+# RStudio files
+.Rhistory
+.RData
+.Rproj.user/
