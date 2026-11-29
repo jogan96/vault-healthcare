@@ -1,7 +1,7 @@
 # Engineering & Analytical Decision Log
 
-**Team Name:** [TeamJessy]
-**Industry Track:** Healthcare
+**Team Name:** TeamJessy
+**Industry Track:** Healthcare & Life Sciences
 
 **Project:** Outpatient Clinic Capacity, No-Shows & Turnaround Bottlenecks
 
