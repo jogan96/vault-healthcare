@@ -62,7 +62,7 @@ def prep_kiosk():
         return None, "file found but missing appointment_id or event_type; skipped"
     k["appointment_id"] = k["appointment_id"].astype(str)
     agg = pd.crosstab(k["appointment_id"], k["event_type"]).gt(0)
-    agg.columns = [f"kiosk_{str(c).lower()}" for c in agg.columns]
+    agg.columns = [f"kiosk_{str(c).lower().removeprefix('kiosk_')}" for c in agg.columns]
     for col in ["queue_depth_at_checkin", "triage_acuity"]:
         if col in k.columns:
             agg[f"kiosk_max_{col}"] = pd.to_numeric(k[col], errors="coerce").groupby(k["appointment_id"]).max()
