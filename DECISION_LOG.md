@@ -107,6 +107,8 @@ Owner: Sewa (@sewaesque).
 
 **Privacy review so far (2026-11-29):** docs/schema_overview.md, docs/schema_findings.md and the files in PRs #40 and #41 were checked for data files, patient identifiers, example rows and credentials. None were found. Code logic was not reviewed. This covers those files only; the final check before the repo goes public is on 6 December.
 
+**Privacy review update (2026-11-30):** The files in PRs #46 (.gitignore rules for data file types), #47 (docs/data_dictionary.md, src/make_data_dictionary.py, src/config.py) and #48 (DECISION_LOG.md, DE-01 to DE-17) were also checked for data files, patient identifiers, example rows and credentials. None were found. #47 and #48 were reviewed after they were merged. Code logic was not reviewed. 
+
 **Open risks to confirm.** These are risks raised for the team to answer, not decisions.
 
 | Date | Risk | Why it matters | Question to confirm | Owner |
@@ -131,3 +133,5 @@ Owner: Sewa (@sewaesque).
 | 2026-11-29 | Added metric definitions, metric decisions, and known limitations/next steps | @Hawa-Hardy |
 | 2026-11-29 | Replaced DE-01, DE-05 and DE-08; added DE-10 to DE-17 (data engineering decisions) | @jogan96 |
 | 2026-11-30 | Updated DE-12 from Pending to Accepted after confirmation from the programme lead | @jogan96 |
+| 2026-11-30 | Added privacy review update for PRs #46, #47 and #48 to section 5 | @sewaesque |
+
