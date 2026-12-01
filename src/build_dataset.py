@@ -1,8 +1,8 @@
 """Build the analysis-ready dataset: one row per appointment.
 
 Joins appointments with patients, clinics, the capacity roster, SMS reminders,
-lab orders and HMO claims, plus kiosk events if data/processed/kiosk_events.parquet
-exists. Saves data/processed/analysis_dataset.parquet and writes
+lab orders and HMO claims, plus kiosk events, public holidays and daily weather
+if their files exist. Saves data/processed/analysis_dataset.parquet and writes
 docs/build_report.md (counts only, no patient-level rows).
 """
 import sys
@@ -11,9 +11,12 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from src.config import DATA_PROCESSED as P, ROOT
+from src.config import DATA_EXTERNAL, DATA_PROCESSED as P, ROOT
 
 OUT = ROOT / "docs" / "build_report.md"
+HOLIDAYS_CSV = DATA_EXTERNAL / "holidays.csv"
+WEATHER_CSV = DATA_EXTERNAL / "weather.csv"
+DATE_COL = "roster_date"  # local appointment date, used to join external data
 
 
 def as_text(df, cols):
@@ -53,7 +56,7 @@ def prep_hmo():
 
 
 def prep_kiosk():
-    """Summarise kiosk events to one row per appointment, if Paul's table exists."""
+    """Summarise kiosk events to one row per appointment, if the kiosk table exists."""
     path = P / "kiosk_events.parquet"
     if not path.exists():
         return None, "not available yet (data/processed/kiosk_events.parquet not found); skipped"
@@ -68,6 +71,27 @@ def prep_kiosk():
             agg[f"kiosk_max_{col}"] = pd.to_numeric(k[col], errors="coerce").groupby(k["appointment_id"]).max()
     agg["kiosk_event_count"] = k.groupby("appointment_id").size()
     return agg.reset_index(), f"joined ({len(k):,} events summarised to {len(agg):,} appointments)"
+
+
+def prep_holidays():
+    """Public holidays, one row per country and date (made by src/get_holidays.py)."""
+    if not HOLIDAYS_CSV.exists():
+        print("No holidays.csv - skipping holidays")
+        return None
+    h = pd.read_csv(HOLIDAYS_CSV, parse_dates=["date"])
+    # Two holidays can fall on the same day: combine them into one row per country and date
+    h = h.groupby(["country", "date"], as_index=False)["holiday_name"].agg("; ".join)
+    h["is_public_holiday"] = True
+    return h
+
+
+def prep_weather():
+    """Daily weather, one row per city and date (made by src/get_weather.py)."""
+    if not WEATHER_CSV.exists():
+        print("No weather.csv - skipping weather")
+        return None
+    w = pd.read_csv(WEATHER_CSV, parse_dates=["date"])
+    return w[["city", "date", "temp_max_c", "temp_min_c", "rain_mm", "is_rainy_day"]]
 
 
 def main():
@@ -111,6 +135,26 @@ def main():
     df["scheduled_hour"] = df["scheduled_local"].dt.hour
     df["scheduled_month"] = df["scheduled_local"].dt.to_period("M").astype(str)
 
+    # External data: public holidays (by country) and weather (by city), on the local appointment date
+    df["appt_date"] = pd.to_datetime(df[DATE_COL]).dt.normalize()
+
+    hol_note = "not added (no holidays.csv)"
+    h = prep_holidays()
+    if h is not None:
+        df = df.merge(h, left_on=["country", "appt_date"], right_on=["country", "date"],
+                      how="left", validate="many_to_one").drop(columns="date")
+        df["is_public_holiday"] = df["is_public_holiday"].fillna(False).astype(bool)
+        hol_note = f"{df['is_public_holiday'].mean() * 100:.1f}% of appointments fall on a public holiday"
+        print(f"Holiday appointments: {df['is_public_holiday'].sum():,}")
+
+    wx_note = "not added (no weather.csv)"
+    w = prep_weather()
+    if w is not None:
+        df = df.merge(w, left_on=["city", "appt_date"], right_on=["city", "date"],
+                      how="left", validate="many_to_one").drop(columns="date")
+        wx_note = f"{df['rain_mm'].notna().mean() * 100:.1f}% of appointments matched"
+        print(f"Weather matched: {df['rain_mm'].notna().mean():.1%}")
+
     if len(df) != n:
         raise ValueError(f"Row count changed from {n:,} to {len(df):,}; a join duplicated rows")
 
@@ -125,7 +169,9 @@ def main():
          f"- SMS reminder: {df['has_sms'].mean() * 100:.1f}%",
          f"- Lab order: {df['has_lab'].mean() * 100:.1f}%",
          f"- HMO claim: {df['has_hmo_claim'].mean() * 100:.1f}%",
-         f"- Kiosk events: {kiosk_note}", "",
+         f"- Kiosk events: {kiosk_note}",
+         f"- Public holidays: {hol_note}",
+         f"- Weather: {wx_note}", "",
          "## Reconciliation checks", "",
          f"- SMS patient_ref matches the appointment's patient_id: {(sms_rows['sms_patient_ref'] == sms_rows['patient_id']).mean() * 100:.1f}%",
          f"- Lab facility_code matches the appointment's clinic_code: {(lab_rows['lab_facility_code'] == lab_rows['clinic_code']).mean() * 100:.1f}%",

@@ -33,6 +33,7 @@ Entries DE-01 to DE-17 are recorded by Jessica (data engineering). Evidence: doc
 | 2026-11-28 | **DE-15:** Built the analysis dataset at one row per appointment (2,000,000), validating every join so the build stops if a join would duplicate rows. *(Decided)* | One row per event | Sources have different grains (appointment, shift, event). One row per appointment is simplest for analysis and the app and prevents double-counting. Risk: event order is summarised. | @jogan96 |
 | 2026-11-28 | **DE-16:** Split the clean ledger into patients (239,849), clinics (12) and appointments (2,000,000); kept insurance_plan and distance_km per appointment. *(Decided)* | Keep one wide ledger, or move insurance and distance to patients | Repeated patient and clinic details can drift out of sync. Insurance and distance can change between visits. The analysis dataset re-joins the tables, so analysts still use one table. | @jogan96 |
 | 2026-11-29 | **DE-17:** Parsed the kiosk events and summarised them per appointment (event flags, highest queue depth and triage acuity, event count); the ledger's appointment_status is the source of truth for walkouts. *(Decided)* | Use the kiosk walkout flag, or keep one row per event | 250,000 events on about 12.5% of appointments; no event times; 5% without metadata. All 1,537 kiosk walkouts are Left_Without_Seen in the ledger, but the ledger has 10,335, so the kiosk catches only 15%. | @jogan96 |
+| 2026-12-01 | **DE-18:** Added public holidays (by country) and daily weather (by city) to the analysis dataset, joined on the local appointment date. *(Accepted)* | Skip external data; add transport data | Holidays from the holidays package; Eid dates are estimated as they follow the lunar calendar. Weather from Open-Meteo (CC BY 4.0). Transport not sourced: no consistent free source for all 7 cities, and distance to clinic is already a proxy for access. If the data is synthetic, holiday and weather effects may not appear. | @jogan96 |
 
 ---
 
@@ -134,4 +135,4 @@ Owner: Sewa (@sewaesque).
 | 2026-11-29 | Replaced DE-01, DE-05 and DE-08; added DE-10 to DE-17 (data engineering decisions) | @jogan96 |
 | 2026-11-30 | Updated DE-12 from Pending to Accepted after confirmation from the programme lead | @jogan96 |
 | 2026-11-30 | Added privacy review update for PRs #46, #47 and #48 to section 5 | @sewaesque |
-
+| 2026-12-01 | Added DE-18 (external data: holidays and weather) | @jogan96 |
