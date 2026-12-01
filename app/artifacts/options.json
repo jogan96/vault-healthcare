@@ -1,0 +1,120 @@
+{
+  "clinics": [
+    {
+      "clinic_code": "CLN-ACC-01",
+      "city": "Accra",
+      "branch_tier": "Urban_Flagship",
+      "consultation_rooms": 14
+    },
+    {
+      "clinic_code": "CLN-ACC-02",
+      "city": "Accra",
+      "branch_tier": "Diagnostic_Center",
+      "consultation_rooms": 5
+    },
+    {
+      "clinic_code": "CLN-CAI-01",
+      "city": "Cairo",
+      "branch_tier": "Urban_Flagship",
+      "consultation_rooms": 18
+    },
+    {
+      "clinic_code": "CLN-CMN-01",
+      "city": "Casablanca",
+      "branch_tier": "Diagnostic_Center",
+      "consultation_rooms": 6
+    },
+    {
+      "clinic_code": "CLN-JNB-01",
+      "city": "Johannesburg",
+      "branch_tier": "Urban_Flagship",
+      "consultation_rooms": 20
+    },
+    {
+      "clinic_code": "CLN-JNB-02",
+      "city": "Johannesburg",
+      "branch_tier": "Suburban_Satellite",
+      "consultation_rooms": 9
+    },
+    {
+      "clinic_code": "CLN-KGL-01",
+      "city": "Kigali",
+      "branch_tier": "Suburban_Satellite",
+      "consultation_rooms": 8
+    },
+    {
+      "clinic_code": "CLN-LAG-01",
+      "city": "Lagos",
+      "branch_tier": "Urban_Flagship",
+      "consultation_rooms": 18
+    },
+    {
+      "clinic_code": "CLN-LAG-02",
+      "city": "Lagos",
+      "branch_tier": "Suburban_Satellite",
+      "consultation_rooms": 8
+    },
+    {
+      "clinic_code": "CLN-LAG-03",
+      "city": "Lagos",
+      "branch_tier": "Diagnostic_Center",
+      "consultation_rooms": 6
+    },
+    {
+      "clinic_code": "CLN-NBO-01",
+      "city": "Nairobi",
+      "branch_tier": "Urban_Flagship",
+      "consultation_rooms": 16
+    },
+    {
+      "clinic_code": "CLN-NBO-02",
+      "city": "Nairobi",
+      "branch_tier": "Suburban_Satellite",
+      "consultation_rooms": 7
+    }
+  ],
+  "specialty": [
+    "Cardiology & Internal",
+    "Dental & Optical",
+    "Diagnostics & Lab",
+    "General Out-Patient",
+    "OB/GYN",
+    "Pediatrics"
+  ],
+  "booking_channel": [
+    "Call_Center",
+    "Mobile_App",
+    "WhatsApp_Bot"
+  ],
+  "insurance_plan": [
+    "HMO_Corporate",
+    "HMO_Retail",
+    "National_Health_Scheme",
+    "Self_Pay_Cash",
+    "Unknown"
+  ],
+  "weekday": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+  ],
+  "baseline": {
+    "specialty": "General Out-Patient",
+    "booking_channel": "Mobile_App",
+    "clinic_code": "CLN-LAG-01",
+    "city": "Lagos",
+    "branch_tier": "Urban_Flagship",
+    "insurance_plan": "HMO_Corporate",
+    "scheduled_weekday": "Saturday",
+    "shift_window": "Morning_07_13",
+    "consultation_rooms": 14.0,
+    "distance_km": 6.7,
+    "scheduled_hour": 11.0,
+    "prior_visits": 2.0,
+    "prior_no_show_rate": 0.0
+  }
+}

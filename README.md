@@ -88,7 +88,9 @@ The analysis dataset combines `patient_id` with age, gender, city, distance and 
 
 ## Team workflow
 
-Before starting each task:
+Every task gets its own branch and pull request (PR). Never push straight to `main`.
+
+**1. Start from the latest `main` and make a branch**
 
 ```
 git checkout main
@@ -96,4 +98,27 @@ git pull
 git checkout -b your-task-name
 ```
 
-Then commit, push and open a pull request. Hawa reviews and merges. Never push straight to `main`.
+**2. Do your work, then check what changed**
+
+```
+git status
+```
+
+Make sure no `.csv`, `.parquet` or `.db` files are listed. Clear notebook outputs first (Kernel → Restart & Clear Output).
+
+**3. Commit and push your branch**
+
+```
+git add path/to/your/file
+git commit -m "Short description of the change"
+git push -u origin your-task-name
+```
+
+**4. Open a pull request on GitHub.** Pushing alone is not enough.
+
+- Go to the repo on GitHub and click **Compare & pull request** (or **Pull requests → New pull request**, with base `main` and compare your branch).
+- Add a clear title and 2–3 lines on what changed, plus `Closes #N` for the task's issue.
+- Add reviewers: Hawa (and Sewa for anything touching data or privacy).
+- Click **Create pull request**.
+
+**5. Wait for review.** Hawa reviews and merges. Nobody merges their own PR (Hawa's are merged by Jessica or Sewa). After merging, delete your branch.
