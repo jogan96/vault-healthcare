@@ -1,0 +1,222 @@
+{
+  "with_sms": false,
+  "rows": {
+    "train": 911980,
+    "val": 304007,
+    "test": 303966
+  },
+  "test": {
+    "logistic_regression": {
+      "roc_auc": 0.5869706971272531,
+      "pr_auc": 0.2720150360844328,
+      "brier": 0.16478727838371798,
+      "base_rate": 0.21261588467131193,
+      "top10": {
+        "precision": 0.31813396499539415,
+        "recall": 0.1496255492975181,
+        "lift": 1.4962850282198115
+      },
+      "top20": {
+        "precision": 0.2960044741993322,
+        "recall": 0.2784396855851953,
+        "lift": 1.3922030080533856
+      }
+    },
+    "gradient_boosting_uncalibrated": {
+      "roc_auc": 0.5943498266408423,
+      "pr_auc": 0.28137375096046235,
+      "brier": 0.16390517772396274,
+      "base_rate": 0.21261588467131193,
+      "top10": {
+        "precision": 0.3327411501513357,
+        "recall": 0.15649563656619422,
+        "lift": 1.5649872570232857
+      },
+      "top20": {
+        "precision": 0.3066635961377132,
+        "recall": 0.28846629943677665,
+        "lift": 1.442336242241693
+      }
+    },
+    "gradient_boosting_calibrated": {
+      "roc_auc": 0.5939902618026457,
+      "pr_auc": 0.2730852760552931,
+      "brier": 0.16390181085366526,
+      "base_rate": 0.21261588467131193,
+      "top10": {
+        "precision": 0.33254375575733647,
+        "recall": 0.15640279754904995,
+        "lift": 1.5640588485259412
+      },
+      "top20": {
+        "precision": 0.30651555277745796,
+        "recall": 0.2883270409110602,
+        "lift": 1.441639947322411
+      }
+    }
+  },
+  "by_group": {
+    "gender": [
+      {
+        "group": "F",
+        "appointments": 153250,
+        "no_show_rate": 0.2135269168026101,
+        "avg_risk": 0.21237843248895683,
+        "auc": 0.5928420956744009
+      },
+      {
+        "group": "M",
+        "appointments": 144372,
+        "no_show_rate": 0.21143296484082785,
+        "avg_risk": 0.21196183289028137,
+        "auc": 0.5950947554963473
+      },
+      {
+        "group": "Unknown",
+        "appointments": 6344,
+        "no_show_rate": 0.21752837326607818,
+        "avg_risk": 0.21236591978187314,
+        "auc": 0.5965751234978803
+      }
+    ],
+    "insurance_plan": [
+      {
+        "group": "HMO_Corporate",
+        "appointments": 103487,
+        "no_show_rate": 0.19911679727888526,
+        "avg_risk": 0.19802541401549978,
+        "auc": 0.5857260723582643
+      },
+      {
+        "group": "HMO_Retail",
+        "appointments": 72985,
+        "no_show_rate": 0.19854764677673495,
+        "avg_risk": 0.1979922136958875,
+        "auc": 0.5856569288539673
+      },
+      {
+        "group": "National_Health_Scheme",
+        "appointments": 36266,
+        "no_show_rate": 0.20090442839022776,
+        "avg_risk": 0.19913695255873126,
+        "auc": 0.5906119102651464
+      },
+      {
+        "group": "Self_Pay_Cash",
+        "appointments": 79118,
+        "no_show_rate": 0.24966505725625016,
+        "avg_risk": 0.2517793655458072,
+        "auc": 0.5705950575005171
+      },
+      {
+        "group": "Unknown",
+        "appointments": 12110,
+        "no_show_rate": 0.20578034682080926,
+        "avg_risk": 0.19900079360033268,
+        "auc": 0.5879678977719345
+      }
+    ],
+    "branch_tier": [
+      {
+        "group": "Diagnostic_Center",
+        "appointments": 48800,
+        "no_show_rate": 0.21399590163934426,
+        "avg_risk": 0.21182377707384875,
+        "auc": 0.5925743118949848
+      },
+      {
+        "group": "Suburban_Satellite",
+        "appointments": 82178,
+        "no_show_rate": 0.21340261383825354,
+        "avg_risk": 0.2125072346826536,
+        "auc": 0.5944118117557613
+      },
+      {
+        "group": "Urban_Flagship",
+        "appointments": 172988,
+        "no_show_rate": 0.21185284528406595,
+        "avg_risk": 0.21212556974535574,
+        "auc": 0.5942114680762813
+      }
+    ],
+    "age_group": [
+      {
+        "group": "0-17",
+        "appointments": 59151,
+        "no_show_rate": 0.21254078544741425,
+        "avg_risk": 0.21153804322047487,
+        "auc": 0.5950146657603052
+      },
+      {
+        "group": "18-34",
+        "appointments": 67048,
+        "no_show_rate": 0.21448812790836416,
+        "avg_risk": 0.2122959796139932,
+        "auc": 0.5925980206601118
+      },
+      {
+        "group": "35-49",
+        "appointments": 62108,
+        "no_show_rate": 0.21354736909898886,
+        "avg_risk": 0.21236665402490523,
+        "auc": 0.5929099898988353
+      },
+      {
+        "group": "50-64",
+        "appointments": 60130,
+        "no_show_rate": 0.2106934974222518,
+        "avg_risk": 0.21218209635947524,
+        "auc": 0.5939504302870262
+      },
+      {
+        "group": "65+",
+        "appointments": 55529,
+        "no_show_rate": 0.21147508509067334,
+        "avg_risk": 0.21251441002173888,
+        "auc": 0.595884835226195
+      }
+    ]
+  },
+  "feature_importance": [
+    {
+      "feature": "distance_km",
+      "importance": 0.037829140198986415
+    },
+    {
+      "feature": "insurance_plan",
+      "importance": 0.010025512946547743
+    },
+    {
+      "feature": "booking_channel",
+      "importance": 0.006596648570390162
+    },
+    {
+      "feature": "specialty",
+      "importance": 0.0012668937999485246
+    },
+    {
+      "feature": "scheduled_hour",
+      "importance": 0.0007819899225169902
+    },
+    {
+      "feature": "prior_visits",
+      "importance": 0.0002752580737905482
+    },
+    {
+      "feature": "branch_tier",
+      "importance": 5.1661547282570254e-05
+    },
+    {
+      "feature": "city",
+      "importance": 4.4435381946872354e-05
+    },
+    {
+      "feature": "prior_no_show_rate",
+      "importance": 2.266788318307696e-05
+    },
+    {
+      "feature": "consultation_rooms",
+      "importance": 3.7981176025936314e-06
+    }
+  ]
+}

@@ -1,0 +1,344 @@
+{
+  "stats": [
+    {
+      "value": 0.21226511609240548,
+      "unit": "pct",
+      "label": "of booked appointments are no-shows"
+    },
+    {
+      "value": 64.65,
+      "unit": "min",
+      "label": "median wait before consultation"
+    },
+    {
+      "value": 0.2493896743727376,
+      "unit": "pct",
+      "label": "of kiosk check-ins hit a queue breach"
+    },
+    {
+      "value": 0.7166666666666667,
+      "unit": "hours",
+      "label": "median lab turnaround"
+    }
+  ],
+  "sections": [
+    {
+      "title": "No-shows",
+      "note": "Booked appointments only (walk-ins excluded).",
+      "charts": [
+        {
+          "title": "No-show rate by booking channel",
+          "unit": "pct",
+          "items": [
+            [
+              "Call_Center",
+              0.2621663192959144
+            ],
+            [
+              "Mobile_App",
+              0.19178248186368763
+            ],
+            [
+              "WhatsApp_Bot",
+              0.19216667244374092
+            ]
+          ]
+        },
+        {
+          "title": "No-show rate by insurance plan",
+          "unit": "pct",
+          "items": [
+            [
+              "HMO_Corporate",
+              0.19908624877725964
+            ],
+            [
+              "HMO_Retail",
+              0.1990516254908579
+            ],
+            [
+              "National_Health_Scheme",
+              0.20039620648706036
+            ],
+            [
+              "Self_Pay_Cash",
+              0.24920784796789144
+            ],
+            [
+              "Unknown",
+              0.20088655073310926
+            ]
+          ]
+        },
+        {
+          "title": "No-show rate by weekday",
+          "unit": "pct",
+          "items": [
+            [
+              "Monday",
+              0.21198814964517834
+            ],
+            [
+              "Tuesday",
+              0.21221839763705147
+            ],
+            [
+              "Wednesday",
+              0.2132520909325375
+            ],
+            [
+              "Thursday",
+              0.21129607664865213
+            ],
+            [
+              "Friday",
+              0.21276566387799123
+            ],
+            [
+              "Saturday",
+              0.21180360481501606
+            ],
+            [
+              "Sunday",
+              0.21253026494800192
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Waits",
+      "note": "Time from check-in to consultation start. Visits with invalid times are excluded.",
+      "charts": [
+        {
+          "title": "Median wait by clinic",
+          "unit": "min",
+          "items": [
+            [
+              "CLN-ACC-01",
+              69.48333333333333
+            ],
+            [
+              "CLN-ACC-02",
+              39.166666666666664
+            ],
+            [
+              "CLN-CAI-01",
+              85.7
+            ],
+            [
+              "CLN-CMN-01",
+              39.233333333333334
+            ],
+            [
+              "CLN-JNB-01",
+              69.61666666666666
+            ],
+            [
+              "CLN-JNB-02",
+              39.18333333333333
+            ],
+            [
+              "CLN-KGL-01",
+              39.13333333333333
+            ],
+            [
+              "CLN-LAG-01",
+              85.83333333333333
+            ],
+            [
+              "CLN-LAG-02",
+              57.266666666666666
+            ],
+            [
+              "CLN-LAG-03",
+              57.13333333333333
+            ],
+            [
+              "CLN-NBO-01",
+              85.91666666666667
+            ],
+            [
+              "CLN-NBO-02",
+              57.25
+            ]
+          ]
+        },
+        {
+          "title": "Median wait by shift",
+          "unit": "min",
+          "items": [
+            [
+              "Afternoon_13_19",
+              50.266666666666666
+            ],
+            [
+              "Morning_07_13",
+              73.75
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Congestion",
+      "note": "Kiosk data covers 12% of appointments.",
+      "charts": [
+        {
+          "title": "Share of check-ins with a queue-threshold breach",
+          "unit": "pct",
+          "items": [
+            [
+              "CLN-ACC-01",
+              0.24673978065802593
+            ],
+            [
+              "CLN-ACC-02",
+              0.25120307988450435
+            ],
+            [
+              "CLN-CAI-01",
+              0.24453570009272751
+            ],
+            [
+              "CLN-CMN-01",
+              0.25116279069767444
+            ],
+            [
+              "CLN-JNB-01",
+              0.24713189623675558
+            ],
+            [
+              "CLN-JNB-02",
+              0.2586623690572119
+            ],
+            [
+              "CLN-KGL-01",
+              0.25520730013886134
+            ],
+            [
+              "CLN-LAG-01",
+              0.24676983173076922
+            ],
+            [
+              "CLN-LAG-02",
+              0.2525103102026179
+            ],
+            [
+              "CLN-LAG-03",
+              0.2442891237640641
+            ],
+            [
+              "CLN-NBO-01",
+              0.24674422642819935
+            ],
+            [
+              "CLN-NBO-02",
+              0.25842471583796506
+            ]
+          ]
+        },
+        {
+          "title": "Average queue depth at check-in",
+          "unit": "num",
+          "items": [
+            [
+              "CLN-ACC-01",
+              24.418359637340497
+            ],
+            [
+              "CLN-ACC-02",
+              24.60720934168218
+            ],
+            [
+              "CLN-CAI-01",
+              24.417769112936917
+            ],
+            [
+              "CLN-CMN-01",
+              24.533820459290187
+            ],
+            [
+              "CLN-JNB-01",
+              24.467143736534318
+            ],
+            [
+              "CLN-JNB-02",
+              24.69218287004374
+            ],
+            [
+              "CLN-KGL-01",
+              24.455971554068185
+            ],
+            [
+              "CLN-LAG-01",
+              24.540522738051326
+            ],
+            [
+              "CLN-LAG-02",
+              24.5084713766577
+            ],
+            [
+              "CLN-LAG-03",
+              24.51051969070311
+            ],
+            [
+              "CLN-NBO-01",
+              24.42787904651588
+            ],
+            [
+              "CLN-NBO-02",
+              24.696101703856094
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Lab turnaround",
+      "note": "Hours from sample collection to result. Orders with negative times excluded.",
+      "charts": [
+        {
+          "title": "Median turnaround by test panel",
+          "unit": "hours",
+          "items": [
+            [
+              "Hematology_CBC",
+              0.72
+            ],
+            [
+              "Lipid_Metabolic",
+              0.7191666666666666
+            ],
+            [
+              "Malaria_Rapid_Panel",
+              0.7152777777777778
+            ],
+            [
+              "PCR_Molecular",
+              0.7161111111111111
+            ],
+            [
+              "XRay_Ultrasound",
+              0.7119444444444445
+            ]
+          ]
+        },
+        {
+          "title": "Median turnaround and analyzer downtime",
+          "unit": "hours",
+          "items": [
+            [
+              "No downtime",
+              0.6136111111111111
+            ],
+            [
+              "Downtime",
+              1.8630555555555555
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

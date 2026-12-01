@@ -1,0 +1,459 @@
+{
+  "min_cell_size": 20,
+  "test_appointments": 303966,
+  "tier_counts": {
+    "Low": 179466,
+    "Medium": 93754,
+    "High": 30746
+  },
+  "by_weekday": [
+    {
+      "scheduled_weekday": "Friday",
+      "appointments": 40492,
+      "high": 3745,
+      "medium": 12696,
+      "avg_risk": 0.2117,
+      "no_show_rate": 0.2125
+    },
+    {
+      "scheduled_weekday": "Monday",
+      "appointments": 45541,
+      "high": 4475,
+      "medium": 14149,
+      "avg_risk": 0.2122,
+      "no_show_rate": 0.2122
+    },
+    {
+      "scheduled_weekday": "Saturday",
+      "appointments": 42510,
+      "high": 4468,
+      "medium": 12794,
+      "avg_risk": 0.2117,
+      "no_show_rate": 0.2093
+    },
+    {
+      "scheduled_weekday": "Sunday",
+      "appointments": 46226,
+      "high": 4525,
+      "medium": 14577,
+      "avg_risk": 0.2123,
+      "no_show_rate": 0.2133
+    },
+    {
+      "scheduled_weekday": "Thursday",
+      "appointments": 41825,
+      "high": 4494,
+      "medium": 12681,
+      "avg_risk": 0.2123,
+      "no_show_rate": 0.212
+    },
+    {
+      "scheduled_weekday": "Tuesday",
+      "appointments": 44371,
+      "high": 4460,
+      "medium": 13941,
+      "avg_risk": 0.2126,
+      "no_show_rate": 0.2146
+    },
+    {
+      "scheduled_weekday": "Wednesday",
+      "appointments": 43001,
+      "high": 4579,
+      "medium": 12916,
+      "avg_risk": 0.2124,
+      "no_show_rate": 0.2144
+    }
+  ],
+  "by_clinic": [
+    {
+      "clinic_code": "CLN-ACC-01",
+      "appointments": 30585,
+      "high": 2690,
+      "medium": 10132,
+      "avg_risk": 0.2118,
+      "no_show_rate": 0.2098
+    },
+    {
+      "clinic_code": "CLN-ACC-02",
+      "appointments": 15091,
+      "high": 1596,
+      "medium": 4361,
+      "avg_risk": 0.2121,
+      "no_show_rate": 0.2164
+    },
+    {
+      "clinic_code": "CLN-CAI-01",
+      "appointments": 18239,
+      "high": 1867,
+      "medium": 5429,
+      "avg_risk": 0.2118,
+      "no_show_rate": 0.2111
+    },
+    {
+      "clinic_code": "CLN-CMN-01",
+      "appointments": 12338,
+      "high": 1342,
+      "medium": 3672,
+      "avg_risk": 0.2119,
+      "no_show_rate": 0.2177
+    },
+    {
+      "clinic_code": "CLN-JNB-01",
+      "appointments": 33458,
+      "high": 3468,
+      "medium": 10315,
+      "avg_risk": 0.2127,
+      "no_show_rate": 0.2169
+    },
+    {
+      "clinic_code": "CLN-JNB-02",
+      "appointments": 18418,
+      "high": 1925,
+      "medium": 5771,
+      "avg_risk": 0.2129,
+      "no_show_rate": 0.2144
+    },
+    {
+      "clinic_code": "CLN-KGL-01",
+      "appointments": 12162,
+      "high": 1171,
+      "medium": 3872,
+      "avg_risk": 0.2124,
+      "no_show_rate": 0.2079
+    },
+    {
+      "clinic_code": "CLN-LAG-01",
+      "appointments": 48498,
+      "high": 4959,
+      "medium": 15069,
+      "avg_risk": 0.2122,
+      "no_show_rate": 0.2118
+    },
+    {
+      "clinic_code": "CLN-LAG-02",
+      "appointments": 27309,
+      "high": 2835,
+      "medium": 8344,
+      "avg_risk": 0.2128,
+      "no_show_rate": 0.2138
+    },
+    {
+      "clinic_code": "CLN-LAG-03",
+      "appointments": 21371,
+      "high": 1999,
+      "medium": 6761,
+      "avg_risk": 0.2116,
+      "no_show_rate": 0.2101
+    },
+    {
+      "clinic_code": "CLN-NBO-01",
+      "appointments": 42208,
+      "high": 4480,
+      "medium": 12691,
+      "avg_risk": 0.2119,
+      "no_show_rate": 0.2097
+    },
+    {
+      "clinic_code": "CLN-NBO-02",
+      "appointments": 24289,
+      "high": 2414,
+      "medium": 7337,
+      "avg_risk": 0.2119,
+      "no_show_rate": 0.215
+    }
+  ],
+  "by_specialty": [
+    {
+      "specialty": "Cardiology & Internal",
+      "appointments": 39603,
+      "high": 3816,
+      "medium": 12414,
+      "avg_risk": 0.2116,
+      "no_show_rate": 0.2113
+    },
+    {
+      "specialty": "Dental & Optical",
+      "appointments": 24092,
+      "high": 2437,
+      "medium": 7476,
+      "avg_risk": 0.2123,
+      "no_show_rate": 0.2168
+    },
+    {
+      "specialty": "Diagnostics & Lab",
+      "appointments": 42341,
+      "high": 4356,
+      "medium": 13044,
+      "avg_risk": 0.212,
+      "no_show_rate": 0.2155
+    },
+    {
+      "specialty": "General Out-Patient",
+      "appointments": 103937,
+      "high": 10523,
+      "medium": 32778,
+      "avg_risk": 0.2127,
+      "no_show_rate": 0.2103
+    },
+    {
+      "specialty": "OB/GYN",
+      "appointments": 45573,
+      "high": 4937,
+      "medium": 12638,
+      "avg_risk": 0.2119,
+      "no_show_rate": 0.2155
+    },
+    {
+      "specialty": "Pediatrics",
+      "appointments": 48420,
+      "high": 4677,
+      "medium": 15404,
+      "avg_risk": 0.2119,
+      "no_show_rate": 0.2113
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "distance_km",
+      "importance": 0.037829140198986415
+    },
+    {
+      "feature": "insurance_plan",
+      "importance": 0.010025512946547743
+    },
+    {
+      "feature": "booking_channel",
+      "importance": 0.006596648570390162
+    },
+    {
+      "feature": "specialty",
+      "importance": 0.0012668937999485246
+    },
+    {
+      "feature": "scheduled_hour",
+      "importance": 0.0007819899225169902
+    },
+    {
+      "feature": "prior_visits",
+      "importance": 0.0002752580737905482
+    },
+    {
+      "feature": "branch_tier",
+      "importance": 5.1661547282570254e-05
+    },
+    {
+      "feature": "city",
+      "importance": 4.4435381946872354e-05
+    },
+    {
+      "feature": "prior_no_show_rate",
+      "importance": 2.266788318307696e-05
+    },
+    {
+      "feature": "consultation_rooms",
+      "importance": 3.7981176025936314e-06
+    }
+  ],
+  "sms_data_quality": {
+    "share_with_sms_record": 0.21053282568605738,
+    "by_clinic": [
+      {
+        "clinic_code": "CLN-ACC-01",
+        "appointments": 151702,
+        "share_with_sms_record": 0.211
+      },
+      {
+        "clinic_code": "CLN-ACC-02",
+        "appointments": 75925,
+        "share_with_sms_record": 0.2113
+      },
+      {
+        "clinic_code": "CLN-CAI-01",
+        "appointments": 91186,
+        "share_with_sms_record": 0.2098
+      },
+      {
+        "clinic_code": "CLN-CMN-01",
+        "appointments": 61265,
+        "share_with_sms_record": 0.212
+      },
+      {
+        "clinic_code": "CLN-JNB-01",
+        "appointments": 167263,
+        "share_with_sms_record": 0.2093
+      },
+      {
+        "clinic_code": "CLN-JNB-02",
+        "appointments": 91217,
+        "share_with_sms_record": 0.2116
+      },
+      {
+        "clinic_code": "CLN-KGL-01",
+        "appointments": 60995,
+        "share_with_sms_record": 0.2106
+      },
+      {
+        "clinic_code": "CLN-LAG-01",
+        "appointments": 243828,
+        "share_with_sms_record": 0.2099
+      },
+      {
+        "clinic_code": "CLN-LAG-02",
+        "appointments": 136764,
+        "share_with_sms_record": 0.2119
+      },
+      {
+        "clinic_code": "CLN-LAG-03",
+        "appointments": 106223,
+        "share_with_sms_record": 0.2106
+      },
+      {
+        "clinic_code": "CLN-NBO-01",
+        "appointments": 211964,
+        "share_with_sms_record": 0.2105
+      },
+      {
+        "clinic_code": "CLN-NBO-02",
+        "appointments": 121621,
+        "share_with_sms_record": 0.21
+      }
+    ],
+    "by_month": [
+      {
+        "scheduled_month": "2025-11",
+        "appointments": 11600,
+        "share_with_sms_record": 0.2107
+      },
+      {
+        "scheduled_month": "2025-12",
+        "appointments": 35665,
+        "share_with_sms_record": 0.2086
+      },
+      {
+        "scheduled_month": "2026-01",
+        "appointments": 60568,
+        "share_with_sms_record": 0.2111
+      },
+      {
+        "scheduled_month": "2026-02",
+        "appointments": 75431,
+        "share_with_sms_record": 0.2071
+      },
+      {
+        "scheduled_month": "2026-03",
+        "appointments": 106884,
+        "share_with_sms_record": 0.2124
+      },
+      {
+        "scheduled_month": "2026-04",
+        "appointments": 127927,
+        "share_with_sms_record": 0.2101
+      },
+      {
+        "scheduled_month": "2026-05",
+        "appointments": 155436,
+        "share_with_sms_record": 0.2117
+      },
+      {
+        "scheduled_month": "2026-06",
+        "appointments": 174229,
+        "share_with_sms_record": 0.2108
+      },
+      {
+        "scheduled_month": "2026-07",
+        "appointments": 203687,
+        "share_with_sms_record": 0.211
+      },
+      {
+        "scheduled_month": "2026-08",
+        "appointments": 228197,
+        "share_with_sms_record": 0.2113
+      },
+      {
+        "scheduled_month": "2026-09",
+        "appointments": 206651,
+        "share_with_sms_record": 0.21
+      },
+      {
+        "scheduled_month": "2026-10",
+        "appointments": 114253,
+        "share_with_sms_record": 0.2094
+      },
+      {
+        "scheduled_month": "2026-11",
+        "appointments": 19425,
+        "share_with_sms_record": 0.2055
+      }
+    ],
+    "by_lead_time": [
+      {
+        "sms_lead_time_hours": 2.0,
+        "appointments": 47887,
+        "no_show_rate": 0.1604
+      },
+      {
+        "sms_lead_time_hours": 12.0,
+        "appointments": 80138,
+        "no_show_rate": 0.1642
+      },
+      {
+        "sms_lead_time_hours": 24.0,
+        "appointments": 112076,
+        "no_show_rate": 0.1629
+      },
+      {
+        "sms_lead_time_hours": 48.0,
+        "appointments": 47990,
+        "no_show_rate": 0.1618
+      },
+      {
+        "sms_lead_time_hours": 72.0,
+        "appointments": 31909,
+        "no_show_rate": 0.2535
+      }
+    ],
+    "delivery_states": {
+      "Delivered": 275056,
+      "Failed_DND": 28967,
+      "Undelivered": 15977
+    },
+    "delivered_without_response_share": 0.06023500668954686,
+    "by_sms_status": [
+      {
+        "sms_status": "Delivered_Confirmed",
+        "appointments": 115681,
+        "no_show_rate": 0.1714
+      },
+      {
+        "sms_status": "Delivered_No_Reply",
+        "appointments": 120856,
+        "no_show_rate": 0.1719
+      },
+      {
+        "sms_status": "Delivered_Reschedule",
+        "appointments": 21951,
+        "no_show_rate": 0.1738
+      },
+      {
+        "sms_status": "Delivered_Response_Missing",
+        "appointments": 16568,
+        "no_show_rate": 0.1666
+      },
+      {
+        "sms_status": "Failed_DND",
+        "appointments": 28967,
+        "no_show_rate": 0.1733
+      },
+      {
+        "sms_status": "No_Record",
+        "appointments": 1199953,
+        "no_show_rate": 0.2231
+      },
+      {
+        "sms_status": "Undelivered",
+        "appointments": 15977,
+        "no_show_rate": 0.1722
+      }
+    ]
+  }
+}
