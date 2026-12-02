@@ -43,7 +43,7 @@ ul{padding-left:18px;margin:6px 0}
 <body>
 <main>
 <h1>No-show triage</h1>
-<p class="sub">See where no-shows and delays happen, then check any appointment's risk. Decision support only. Nothing you enter is stored.</p>
+<p class="sub">Check how likely an appointment is to be missed, and what staff should do about it. Decision support only. Nothing you enter is stored.</p>
 <nav role="tablist">
   <button role="tab" id="t1" aria-selected="true">Overview</button>
   <button role="tab" id="t2" aria-selected="false">Triage</button>
@@ -84,6 +84,7 @@ ul{padding-left:18px;margin:6px 0}
 </main>
 <script>
 const $ = id => document.getElementById(id);
+const clinicName = {};
 const nice = s => String(s).replace(/_/g, " ");
 const colors = {High: "var(--hi)", Medium: "var(--med)", Low: "var(--lo)"};
 function add(parent, tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; parent.appendChild(e); return e; }
@@ -91,7 +92,7 @@ function fill(id, values) { const s = $(id); values.forEach(v => { const o = add
 
 async function init() {
   const o = await (await fetch("/options")).json();
-  fill("clinic_code", o.clinics); fill("specialty", o.specialty); fill("booking_channel", o.booking_channel);
+  o.clinics.forEach(c => { clinicName[c.code] = c.label; const e = add($("clinic_code"), "option", c.label); e.value = c.code; }); fill("specialty", o.specialty); fill("booking_channel", o.booking_channel);
   fill("insurance_plan", o.insurance_plan); fill("scheduled_weekday", o.weekday); fill("sms_status", o.sms_status);
   for (let h = 7; h <= 18; h++) { const e = add($("scheduled_hour"), "option", String(h).padStart(2, "0") + ":00"); e.value = h; }
 }
@@ -128,7 +129,7 @@ function bars(title, items, fmt, color, box) {
   const max = Math.max(...items.map(i => i[1]), 0.0001);
   items.forEach(([label, v]) => {
     const r = add(box, "div", undefined, "row");
-    add(r, "span", nice(label));
+    add(r, "span", clinicName[label] || nice(label));
     const tr = add(r, "div", undefined, "track"); const f = add(tr, "div", undefined, "fill");
     f.style.width = (v / max * 100) + "%"; if (color) f.style.background = color(label);
     add(r, "span", fmt(v));
@@ -161,7 +162,7 @@ async function modelSummary() {
 function tab(on) { $("t1").setAttribute("aria-selected", on === 1); $("t2").setAttribute("aria-selected", on === 2); $("dash").hidden = on !== 1; $("check").hidden = on !== 2; }
 $("t1").onclick = () => tab(1);
 $("t2").onclick = () => tab(2);
-init(); overview(); modelSummary();
+init().then(() => { overview(); modelSummary(); });
 </script>
 </body>
 </html>

@@ -137,7 +137,7 @@ def predict(a: Appointment):
 @app.get("/options")
 def options():
     """Values for the form's dropdowns."""
-    return {"clinics": sorted(CLINICS), "specialty": OPTIONS["specialty"],
+    return {"clinics": [{"code": k, "label": f"{CLINICS[k]['city']} – {k}"} for k in sorted(CLINICS)], "specialty": OPTIONS["specialty"],
             "booking_channel": [b for b in OPTIONS["booking_channel"] if b != "Walk_In"],
             "insurance_plan": OPTIONS["insurance_plan"], "weekday": OPTIONS["weekday"],
             "sms_status": list(SmsStatus.__args__)}
