@@ -84,8 +84,8 @@ One row per appointment. The main table for analysis and the app. Rows: 2,000,00
 | `scheduled_hour` | int32 | 0.0% | Hour of the scheduled time (local, 7 to 18). | derived |  |
 | `scheduled_month` | str | 0.0% | Month of the scheduled time (YYYY-MM). | derived |  |
 | `appt_date` | datetime64[us] | 0.0% | Local calendar date of the appointment, used to join external data. | derived | DE-18 |
-| `holiday_name` | str | 96.5% | Name of the public holiday, if any. Blank on non-holidays. | holidays package | DE-18 |
-| `is_public_holiday` | bool | 0.0% | True if the appointment date is a public holiday in the clinic's country. | holidays package | DE-18 |
+| `holiday_name` | str | 96.5% | Name of the public holiday, if any, in the package's default language for each country (e.g. Arabic for Egypt and Morocco). Blank on non-holidays. Eid dates are estimated, as they follow the lunar calendar. | Python holidays package | DE-18 |
+| `is_public_holiday` | bool | 0.0% | True if the appointment date is a public holiday in the clinic's country. Eid dates are estimated, as they follow the lunar calendar. | Python holidays package | DE-18 |
 | `temp_max_c` | float64 | 0.0% | Maximum temperature in the clinic's city that day (°C). | Open-Meteo | DE-18 |
 | `temp_min_c` | float64 | 0.0% | Minimum temperature in the clinic's city that day (°C). | Open-Meteo | DE-18 |
 | `rain_mm` | float64 | 0.0% | Total rainfall in the clinic's city that day (mm). | Open-Meteo | DE-18 |
