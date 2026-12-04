@@ -86,14 +86,13 @@ Full definitions, fields and edge cases: `docs/metric_definitions.md`. All metri
 - Weather is per city, not per clinic (DE-09).
 - SMS records cover only about 16% of appointments, lab 7% and HMO 4%, so signals from those sources describe a minority of patients.
 - Wait time and consultation length exist only for completed visits.
-- **Late cancellations are not recorded separately.** The brief's "no-shows or last-minute cancellations" maps to the single `No_Show` status, so the two cannot be split. Kiosk events have no cancellation type either. The reschedule rate gives a partial view from reminder replies. Next step: future kiosk/ledger should have a `cancelled` status for patients who call ahead. 
+- **Late cancellations are not recorded separately.** The brief's "no-shows or last-minute cancellations" maps to the single `No_Show` status, so the two cannot be split. Kiosk events have no cancellation type either. The reschedule rate gives a partial view from reminder replies.
 - **The 24% figure is a sanity check, not a target.** The ledger's `No_Show` rate is compared against it, and any gap is reported with the likely reason.
 - **Wait time understates congestion.** Walkouts have no consultation start, so the longest waiters are missing. The walkout rate is reported beside it.
 - **Timezone is unverified.** Timestamps are assumed to be local clinic time across 4 time zones. If the ledger mixes local and UTC, wait figures could be off by whole hours.
 - **Utilisation is an approximation.** Consult minutes are not total doctor working time. Consults running past 19:00 are counted in their start shift, and values above 100% are flagged, not corrected. `active_nurses` is not used.
 - **No official lab turnaround target exists.** Slow orders are flagged against a team-chosen benchmark per panel.
 - **Duplicate handling affects every rate.** 30,000 duplicate IDs are removed, and the keep rule changes counts if duplicates conflict.
-- **No-show EDA takeaways (first pass on booked appointments, n = 1,519,953):** The baseline booked no-show rate is **21.23%** (2.77 percentage points below leadership's ~24% reference). No-shows jump sharply past **15 km** (~19.2% within 15 km vs. ~31.3%–31.6% above 15 km), are higher for **Call_Center** bookings (**26.22%**) than **Mobile_App** (**19.18%**) or **WhatsApp_Bot** (**19.22%**) and stack with distance, and are higher for **Self_Pay_Cash** (**24.92%**). Age, time of day/week/month, city/clinic tier, holidays, and rain show only small differences, and booking lead time isn't in the data (`sms_lead_time_hours` is reminder timing, where 72-hour reminders sit at **25.35%** across a ~21.05% booked SMS coverage).
 
 **Next steps**
 
@@ -139,4 +138,5 @@ Owner: Sewa (@sewaesque).
 | 2026-11-30 | Updated DE-12 from Pending to Accepted after confirmation from the programme lead | @jogan96 |
 | 2026-11-30 | Added privacy review update for PRs #46, #47 and #48 to section 5 | @sewaesque |
 | 2026-12-01 | Added DE-18 (external data: holidays and weather) | @jogan96 |
+| 2026-12-03 | Updated DE-18 after privacy review (sources, licence, Eid dates, holiday name languages, country differences, data checks, EDA result); DE-12 and DE-18 status set to Decided | @jogan96 |
 | 2026-12-03 | Assigned metric decision owners (@Hawa-Hardy, @Pee-Lagho) and added plain-language no-show EDA summary & caveats | @Hawa-Hardy |
