@@ -73,9 +73,10 @@ The scripts in `src/` run in this order. Each one writes a report to `docs/` (co
 | 2 | `clean.py` | Cleaned ledger; `docs/cleaning_report.md` |
 | 3 | `normalise.py` | Patients, clinics and appointments tables; `docs/normalise_report.md` |
 | 4 | `parse_kiosk_events.py` | Kiosk events table; `docs/kiosk_events_overview.md` |
-| 5 | `build_dataset.py` | `data/processed/analysis_dataset.parquet`; `docs/build_report.md` |
-| 6 | get_weather.py (optional, needs internet) | data/external/weather.csv (daily weather, 7 cities; Open-Meteo, CC BY 4.0) |
-| 7 | build_dataset.py | data/processed/analysis_dataset.parquet; docs/build_report.md |
+| 5 | get_holidays.py | data/external/holidays.csv (public holidays for 7 countries, from the Python holidays package; Eid dates estimated)
+| 6 | `build_dataset.py` | `data/processed/analysis_dataset.parquet`; `docs/build_report.md` |
+| 7 | get_weather.py (optional, needs internet) | data/external/weather.csv (daily weather, 7 cities; Open-Meteo, CC BY 4.0) |
+| 8 | build_dataset.py | data/processed/analysis_dataset.parquet; docs/build_report.md |
 
 Column descriptions are in `docs/data_dictionary.md`. Decisions are in `DECISION_LOG.md`.
 
