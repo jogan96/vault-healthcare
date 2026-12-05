@@ -228,7 +228,10 @@ git push -u origin your-task-name
 
 ## Credits and licences
 
-<!-- Jessica: Open-Meteo (CC BY 4.0), Python holidays package, DaAI Build Lab -->
+- **Data:** provided by the DaAI Build Lab for the Healthcare Track.
+- **Weather:** [Open-Meteo](https://open-meteo.com/) historical weather API, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used for non-commercial purposes.
+- **Public holidays:** the [holidays](https://github.com/vacanza/holidays) Python package (MIT licence).
+- **Tools:** Python (pandas, scikit-learn, statsmodels, Plotly), Jupyter, SQLite, Streamlit, Git and GitHub. See `requirements.txt` for the full list.
 
 ## Decision log
 
