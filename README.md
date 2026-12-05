@@ -71,7 +71,7 @@ Run these scripts in order from the repo root (for example, `python src/ingest.p
 | 5 | `get_holidays.py` | `data/external/holidays.csv` (public holidays for 7 countries, from the Python holidays package; Eid dates estimated) |
 | 6 | `get_weather.py` (optional, needs internet) | `data/external/weather.csv` (daily weather, 7 cities; Open-Meteo, CC BY 4.0) |
 | 7 | `build_dataset.py` | `data/processed/analysis_dataset.parquet`; `docs/build_report.md` |
-| 8 | `make_overview.py` | `app/artifacts/overview.json` (aggregate tables for the Overview tab; groups under 20 hidden) |
+| 8 | `make_overview.py` | `app/artifacts/overview.json` (aggregate tables for the Overview tab; groups under 30 hidden) |
 | 9 | `train.py` | `app/artifacts/` (model, risk thresholds, model summary); `docs/model_report.md` |
 
 Re-running the pipeline refreshes every number in the app.
@@ -166,7 +166,7 @@ The analysis dataset combines `patient_id` with age, gender, city, distance and 
 - **Estimated holiday dates.** Eid dates are estimated from the lunar calendar and can differ by a day between countries.
 - **Approximate weather.** One weather point per city, and rainy days may be over-counted.
 - **Modest model score.** The risk model is only modestly better than chance (AUC 0.59). It supports staff decisions but shouldn't replace them.
-- **Small groups hidden.** Groups with fewer than 20 appointments are hidden in the app to protect privacy, so some clinic-level detail isn't shown.
+- **Small groups hidden.** Groups with fewer than 30 appointments are hidden in the app to protect privacy, so some clinic-level detail isn't shown.
 
 <!-- Team: add any limitations you found in your own work -->
 
