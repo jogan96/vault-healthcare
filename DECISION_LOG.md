@@ -112,17 +112,21 @@ Owner: Sewa (@sewaesque).
 
 **Privacy review update (2026-11-30):** The files in PRs #46 (.gitignore rules for data file types), #47 (docs/data_dictionary.md, src/make_data_dictionary.py, src/config.py) and #48 (DECISION_LOG.md, DE-01 to DE-17) were also checked for data files, patient identifiers, example rows and credentials. None were found. #47 and #48 were reviewed after they were merged. Code logic was not reviewed. 
 
+**Privacy review update (2026-12-05):** The files in PRs #50 (README step-by-step PR instructions), #51 (DE-12 update and change history rows), #53 (ML feature engineering and model training, reviewed after merge), #54 (initial operations EDA notebook), #55 (public holidays and weather, DE-18), #56 (no-show EDA notebook, report and decision log), #57 (operations and lab turnaround rerun notebook) and #58 (DE-18 follow-ups) were checked for data files, patient identifiers, example rows and credentials. None were found. Notes: the #54 notebook loaded data from a local file path, and the #56 PDF export showed a local path in its page footer and was removed after review. An earlier notebook PR, #49, was not approved because it held a saved preview of dataset rows; it has since been removed by GitHub Support (PR link returns 404, checked by @sewaesque; commit links return 404, checked by @jogan96). The contents of app/artifacts/model.joblib were not checked directly: Jessica reports from train.py that it holds only the trained model, the probability calibration and the risk thresholds, with no data rows, and a listing of its contents has been requested. The commit history and the deployed app were not yet checked.
+
+**Notebook rule (2026-12-05):** Notebooks must not save raw rows or previews of the data (such as df.head() outputs) in their saved outputs.
+
 **Open risks to confirm.** These are risks raised for the team to answer, not decisions.
 
 | Date | Risk | Why it matters | Question to confirm | Owner |
 |---|---|---|---|---|
-| 2026-11-29 | The cleaned dataset joins patient_id with age, gender, city, distance, specialty and exact timestamps | This combination can identify a person without a name | Confirm data/processed/ stays out of the repo, and who has access to it | @jogan96 |
-| 2026-11-29 | Data includes children (birth_year up to 2023) | Minors need extra care | Is the data real or synthetic? Are there extra rules for minors? | @jogan96 |
+| 2026-11-29 | The cleaned dataset joins patient_id with age, gender, city, distance, specialty and exact timestamps | This combination can identify a person without a name | Confirm data/processed/ stays out of the repo, and who has access to it? **Update 2026-12-05:** the Drive folder is restricted to 5 members. | @jogan96 |
+| 2026-11-29 | Data includes children (birth_year up to 2023) | Minors need extra care | Is the data real or synthetic? Are there extra rules for minors? **Update 2026-12-05:** treated as real until the programme confirms. | @jogan96 |
 | 2026-11-29 | Specialty (OB/GYN, Pediatrics, Dental) and triage acuity sit next to patient IDs | Health information is sensitive | Will the app display these at patient level? | Paul |
 | 2026-11-29 | Phone numbers must exist for SMS | Contact details are direct identifiers | Where are they stored, and do they ever reach the repo? | @jogan96 |
 | 2026-11-29 | SMS coverage is about 16%; Failed_DND and Undelivered may reflect phone access | Patients without SMS records could look higher risk for reasons unrelated to attendance | Will the model use SMS fields, and how are missing records treated? | Paul, @Hawa-Hardy |
 | 2026-11-29 | insurance_plan and hmo_tier can stand in for income | The model could treat lower-income patients unequally | Are these model inputs? | Paul |
-| 2026-11-29 | distance_km, city and gender are possible fairness inputs | Groups could be ranked unequally | Review in the 4 December fairness review | @sewaesque, Paul |
+| 2026-11-29 | distance_km, city and gender are possible fairness inputs | Groups could be ranked unequally | Review in the 4 December fairness review | @sewaesque, Paul |Review in the fairness review, pending the redesigned tool
 | 2026-11-29 | The risk ranking could be used to deprioritise patients | High-risk patients could get worse access | Agree that the score only triggers extra support, such as reminders or calls, never fewer slots | Whole team |
 | 2026-11-29 | No-show and walkout labels may be incomplete (kiosk detected 1,537 walkouts; ledger has 10,335 Left_Without_Seen) | The model learns from imperfect labels | Note in limitations | @Hawa-Hardy, Paul |
 
@@ -140,3 +144,4 @@ Owner: Sewa (@sewaesque).
 | 2026-12-01 | Added DE-18 (external data: holidays and weather) | @jogan96 |
 | 2026-12-03 | Updated DE-18 after privacy review (sources, licence, Eid dates, holiday name languages, country differences, data checks, EDA result); DE-12 and DE-18 status set to Decided | @jogan96 |
 | 2026-12-03 | Assigned metric decision owners (@Hawa-Hardy, @Pee-Lagho) and added plain-language no-show EDA summary & caveats | @Hawa-Hardy |
+| 2026-12-05 | Added privacy review update for PRs #50, #51 and #53 to #58, the #49 removal, the notebook rule and access notes to section 5 | @sewaesque |
