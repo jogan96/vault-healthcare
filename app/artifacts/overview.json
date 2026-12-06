@@ -16,9 +16,9 @@
       "label": "of kiosk check-ins hit a queue breach"
     },
     {
-      "value": 0.7166666666666667,
-      "unit": "hours",
-      "label": "median lab turnaround"
+      "value": 43.0,
+      "unit": "min",
+      "label": "median lab turnaround (about 0.7 h)"
     }
   ],
   "sections": [
@@ -296,45 +296,45 @@
     },
     {
       "title": "Lab turnaround",
-      "note": "Hours from sample collection to result. Orders with negative times excluded.",
+      "note": "Minutes from sample collection to result. Orders with negative times excluded.",
       "charts": [
         {
-          "title": "Median turnaround by test panel",
-          "unit": "hours",
+          "title": "Median turnaround by test panel (minutes)",
+          "unit": "min",
           "items": [
             [
               "Hematology_CBC",
-              0.72
+              43.199999999999996
             ],
             [
               "Lipid_Metabolic",
-              0.7191666666666666
+              43.15
             ],
             [
               "Malaria_Rapid_Panel",
-              0.7152777777777778
+              42.916666666666664
             ],
             [
               "PCR_Molecular",
-              0.7161111111111111
+              42.96666666666667
             ],
             [
               "XRay_Ultrasound",
-              0.7119444444444445
+              42.71666666666667
             ]
           ]
         },
         {
-          "title": "Median turnaround and analyzer downtime",
-          "unit": "hours",
+          "title": "Median turnaround and analyzer downtime (minutes)",
+          "unit": "min",
           "items": [
             [
               "No downtime",
-              0.6136111111111111
+              36.81666666666666
             ],
             [
               "Downtime",
-              1.8630555555555555
+              111.78333333333333
             ]
           ]
         }
