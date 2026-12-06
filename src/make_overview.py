@@ -10,50 +10,94 @@ from src.config import DATA_PROCESSED as P, ROOT
 OUT = ROOT / "app" / "artifacts" / "overview.json"
 MIN_CELL = 20
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-COLS = ["booking_channel", "insurance_plan", "clinic_code", "scheduled_weekday", "shift_window", "is_no_show",
-        "wait_minutes", "kiosk_event_count", "kiosk_queue_threshold_breach", "kiosk_max_queue_depth_at_checkin",
+SHIFTS = {"Morning_07_13": "Morning (07-13)", "Afternoon_13_19": "Afternoon (13-19)"}
+COLS = ["booking_channel", "insurance_plan", "clinic_code", "branch_tier", "scheduled_weekday", "scheduled_hour",
+        "shift_window", "is_no_show", "is_left_without_seen", "is_wait_time_invalid", "wait_minutes",
+        "kiosk_event_count", "kiosk_queue_threshold_breach", "kiosk_max_queue_depth_at_checkin",
         "has_lab", "lab_turnaround_hours", "lab_panel_type", "lab_analyzer_downtime"]
 
 
-def chart(d, by, value, how, title, unit, order=None, names=None):
-    """[label, value] per group (groups with fewer than MIN_CELL values hidden)."""
+def p90(x):
+    return x.quantile(0.90)
+
+
+def label(key, names=None):
+    parts = key if isinstance(key, tuple) else (key,)
+    return " · ".join((names or {}).get(p, str(p)) for p in parts)
+
+
+def bars(d, by, value, how, title, unit, order=None, names=None):
+    """Single-series bars: [label, value] per group; groups with fewer than MIN_CELL values are hidden."""
     g = d.groupby(by, observed=True)[value].agg(["count", how])
     g = g[g["count"] >= MIN_CELL]
     if order:
         g = g.reindex([o for o in order if o in g.index])
-    items = [[(names or {}).get(k, str(k)), float(v)] for k, v in g[how].items()]
-    return {"title": title, "unit": unit, "items": items}
+    return {"type": "bars", "title": title, "unit": unit,
+            "items": [[label(k, names), float(v)] for k, v in g[how].items()]}
+
+
+def grouped(d, by, value, title, unit, names=None):
+    """Two bars per group: median and 90th percentile."""
+    g = d.groupby(by, observed=True)[value].agg(["count", "median", p90])
+    g = g[g["count"] >= MIN_CELL]
+    return {"type": "grouped", "title": title, "unit": unit, "series": ["Median", "P90"],
+            "items": [[label(k, names), [float(r["median"]), float(r["p90"])]] for k, r in g.iterrows()]}
+
+
+def hourly(valid):
+    g = valid.groupby("scheduled_hour")["wait_minutes"].agg(["count", "median", p90])
+    g = g[g["count"] >= MIN_CELL]
+    return {"type": "line", "title": "Wait by scheduled hour (minutes)", "unit": "min",
+            "x": [f"{int(h):02d}:00" for h in g.index],
+            "series": [{"name": "Median", "values": [float(v) for v in g["median"]]},
+                       {"name": "P90", "values": [float(v) for v in g["p90"]]}]}
 
 
 def main():
     d = pd.read_parquet(P / "analysis_dataset.parquet", columns=COLS)
     booked = d[d["booking_channel"].astype(str) != "Walk_In"].copy()
     booked["is_no_show"] = booked["is_no_show"].astype(int)
+    valid = d[d["is_wait_time_invalid"] == False]  # noqa: E712  (invalid waits excluded, as in the decision log)
+    valid = valid.assign(is_lwbs=valid["is_left_without_seen"].astype(float))
+    labs = d[d["has_lab"] == True].copy()  # noqa: E712
+    labs["downtime"] = labs["lab_analyzer_downtime"].astype("float")
     kiosk = d[d["kiosk_event_count"].notna()].copy()
     kiosk["breach"] = kiosk["kiosk_queue_threshold_breach"].eq(True).astype(int)
-    lab = d[d["has_lab"].eq(True) & (d["lab_turnaround_hours"] >= 0)].copy()
-    lab["downtime"] = lab["lab_analyzer_downtime"].astype("float")
+    labs["lab_turnaround_min"] = labs["lab_turnaround_hours"] * 60
+    n_neg = int((labs["lab_turnaround_hours"] < 0).sum())
+
+    stats = [
+        {"value": float(booked["is_no_show"].mean()), "unit": "pct1", "label": "of booked appointments are no-shows"},
+        {"value": float(valid["wait_minutes"].median()), "unit": "min", "label": "median wait before consultation"},
+        {"value": float(p90(valid["wait_minutes"])), "unit": "min", "label": "P90 wait (9 in 10 wait less than this)"},
+        {"value": float(valid["is_lwbs"].mean()), "unit": "pct1", "label": "of appointments end in a walkout (left without being seen)"},
+        {"value": float(labs["lab_turnaround_min"].median()), "unit": "min",
+         "label": f"median lab turnaround (about {labs['lab_turnaround_hours'].median():.1f} h)"},
+        {"value": float(p90(labs["lab_turnaround_min"])), "unit": "min",
+         "label": f"P90 lab turnaround (about {p90(labs['lab_turnaround_hours']):.1f} h)"}]
 
     sections = [
         {"title": "No-shows", "note": "Booked appointments only (walk-ins excluded).", "charts": [
-            chart(booked, "booking_channel", "is_no_show", "mean", "No-show rate by booking channel", "pct"),
-            chart(booked, "insurance_plan", "is_no_show", "mean", "No-show rate by insurance plan", "pct"),
-            chart(booked, "scheduled_weekday", "is_no_show", "mean", "No-show rate by weekday", "pct", DAYS)]},
-        {"title": "Waits", "note": "Time from check-in to consultation start. Visits with invalid times are excluded.", "charts": [
-            chart(d, "clinic_code", "wait_minutes", "median", "Median wait by clinic", "min"),
-            chart(d, "shift_window", "wait_minutes", "median", "Median wait by shift", "min")]},
+            bars(booked, "booking_channel", "is_no_show", "mean", "No-show rate by booking channel", "pct1"),
+            bars(booked, "insurance_plan", "is_no_show", "mean", "No-show rate by insurance plan", "pct1"),
+            bars(booked, "scheduled_weekday", "is_no_show", "mean", "No-show rate by weekday", "pct1", DAYS)]},
+        {"title": "Waits and walkouts",
+         "note": "Check-in to consultation start, visits with invalid times excluded. P90 means 9 in 10 patients wait less. "
+                 "Walkout rate is the share of all appointments, including no-shows, that ended with the patient leaving without being seen.",
+         "charts": [
+            bars(valid, "clinic_code", "wait_minutes", "median", "Median wait by clinic", "min"),
+            grouped(valid, ["branch_tier", "shift_window"], "wait_minutes", "Wait by branch tier and shift (minutes)", "min", SHIFTS),
+            bars(valid, ["branch_tier", "shift_window"], "is_lwbs", "mean", "Walkout rate by branch tier and shift", "pct1", names=SHIFTS),
+            hourly(valid)]},
         {"title": "Congestion", "note": f"Kiosk data covers {len(kiosk) / len(d) * 100:.0f}% of appointments.", "charts": [
-            chart(kiosk, "clinic_code", "breach", "mean", "Share of check-ins with a queue-threshold breach", "pct"),
-            chart(kiosk, "clinic_code", "kiosk_max_queue_depth_at_checkin", "mean", "Average queue depth at check-in", "num")]},
-        {"title": "Lab turnaround", "note": "Hours from sample collection to result. Orders with negative times excluded.", "charts": [
-            chart(lab, "lab_panel_type", "lab_turnaround_hours", "median", "Median turnaround by test panel", "hours"),
-            chart(lab, "downtime", "lab_turnaround_hours", "median", "Median turnaround and analyzer downtime", "hours",
-                  names={0.0: "No downtime", 1.0: "Downtime"})]}]
-    stats = [
-        {"value": float(booked["is_no_show"].mean()), "unit": "pct", "label": "of booked appointments are no-shows"},
-        {"value": float(d["wait_minutes"].median()), "unit": "min", "label": "median wait before consultation"},
-        {"value": float(kiosk["breach"].mean()), "unit": "pct", "label": "of kiosk check-ins hit a queue breach"},
-        {"value": float(lab["lab_turnaround_hours"].median()), "unit": "hours", "label": "median lab turnaround"}]
+            bars(kiosk, "clinic_code", "breach", "mean", "Share of check-ins with a queue-threshold breach", "pct1"),
+            bars(kiosk, "clinic_code", "kiosk_max_queue_depth_at_checkin", "mean", "Average queue depth at check-in", "num")]},
+        {"title": "Lab turnaround",
+         "note": "Minutes from sample collection to result, all lab orders" + (f" (includes {n_neg:,} orders with a result time before the sample time)." if n_neg else "."),
+         "charts": [
+            bars(labs, "lab_panel_type", "lab_turnaround_min", "median", "Median turnaround by test panel (minutes)", "min"),
+            grouped(labs, "downtime", "lab_turnaround_min", "Lab turnaround: normal operation vs analyzer downtime (minutes)", "min",
+                    names={0.0: "Normal operation", 1.0: "Analyzer downtime"})]}]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"stats": stats, "sections": sections}, indent=2), encoding="utf-8")
     print(f"Written: {OUT}")
