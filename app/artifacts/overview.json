@@ -2,7 +2,7 @@
   "stats": [
     {
       "value": 0.21226511609240548,
-      "unit": "pct",
+      "unit": "pct1",
       "label": "of booked appointments are no-shows"
     },
     {
@@ -11,14 +11,24 @@
       "label": "median wait before consultation"
     },
     {
-      "value": 0.2493896743727376,
-      "unit": "pct",
-      "label": "of kiosk check-ins hit a queue breach"
+      "value": 110.56666666666666,
+      "unit": "min",
+      "label": "P90 wait (9 in 10 wait less than this)"
+    },
+    {
+      "value": 0.005219214587742648,
+      "unit": "pct1",
+      "label": "of appointments end in a walkout (left without being seen)"
     },
     {
       "value": 0.7166666666666667,
-      "unit": "hours",
+      "unit": "hours2",
       "label": "median lab turnaround"
+    },
+    {
+      "value": 1.8819444444444444,
+      "unit": "hours2",
+      "label": "P90 lab turnaround"
     }
   ],
   "sections": [
@@ -27,8 +37,40 @@
       "note": "Booked appointments only (walk-ins excluded).",
       "charts": [
         {
+          "type": "bars",
+          "title": "No-show rate by distance to clinic",
+          "unit": "pct1",
+          "items": [
+            [
+              "0-5 km",
+              0.19163253623791995
+            ],
+            [
+              "5-10 km",
+              0.191790093964007
+            ],
+            [
+              "10-15 km",
+              0.19074164717826
+            ],
+            [
+              "15-20 km",
+              0.31199062237523423
+            ],
+            [
+              "20-30 km",
+              0.3144057490326147
+            ],
+            [
+              "30+ km",
+              0.3158750317500635
+            ]
+          ]
+        },
+        {
+          "type": "bars",
           "title": "No-show rate by booking channel",
-          "unit": "pct",
+          "unit": "pct1",
           "items": [
             [
               "Call_Center",
@@ -45,8 +87,9 @@
           ]
         },
         {
+          "type": "bars",
           "title": "No-show rate by insurance plan",
-          "unit": "pct",
+          "unit": "pct1",
           "items": [
             [
               "HMO_Corporate",
@@ -71,8 +114,9 @@
           ]
         },
         {
+          "type": "bars",
           "title": "No-show rate by weekday",
-          "unit": "pct",
+          "unit": "pct1",
           "items": [
             [
               "Monday",
@@ -107,75 +151,146 @@
       ]
     },
     {
-      "title": "Waits",
-      "note": "Time from check-in to consultation start. Visits with invalid times are excluded.",
+      "title": "Waits and walkouts",
+      "note": "Check-in to consultation start, visits with invalid times excluded. P90 means 9 in 10 patients wait less. Walkout rate is the share of all appointments, including no-shows, that ended with the patient leaving without being seen.",
       "charts": [
         {
-          "title": "Median wait by clinic",
+          "type": "grouped",
+          "title": "Wait by branch tier and shift (minutes)",
           "unit": "min",
+          "series": [
+            "Median",
+            "P90"
+          ],
           "items": [
             [
-              "CLN-ACC-01",
-              69.48333333333333
+              "Diagnostic_Center \u00b7 Afternoon (13-19)",
+              [
+                47.0,
+                83.96666666666667
+              ]
             ],
             [
-              "CLN-ACC-02",
-              39.166666666666664
+              "Diagnostic_Center \u00b7 Morning (07-13)",
+              [
+                47.06666666666667,
+                83.73333333333333
+              ]
             ],
             [
-              "CLN-CAI-01",
-              85.7
+              "Suburban_Satellite \u00b7 Afternoon (13-19)",
+              [
+                50.916666666666664,
+                87.08333333333333
+              ]
             ],
             [
-              "CLN-CMN-01",
-              39.233333333333334
+              "Suburban_Satellite \u00b7 Morning (07-13)",
+              [
+                50.85,
+                87.25
+              ]
             ],
             [
-              "CLN-JNB-01",
-              69.61666666666666
+              "Urban_Flagship \u00b7 Afternoon (13-19)",
+              [
+                50.86666666666667,
+                87.5
+              ]
             ],
             [
-              "CLN-JNB-02",
-              39.18333333333333
-            ],
-            [
-              "CLN-KGL-01",
-              39.13333333333333
-            ],
-            [
-              "CLN-LAG-01",
-              85.83333333333333
-            ],
-            [
-              "CLN-LAG-02",
-              57.266666666666666
-            ],
-            [
-              "CLN-LAG-03",
-              57.13333333333333
-            ],
-            [
-              "CLN-NBO-01",
-              85.91666666666667
-            ],
-            [
-              "CLN-NBO-02",
-              57.25
+              "Urban_Flagship \u00b7 Morning (07-13)",
+              [
+                90.21666666666667,
+                125.55
+              ]
             ]
           ]
         },
         {
-          "title": "Median wait by shift",
-          "unit": "min",
+          "type": "bars",
+          "title": "Walkout rate by branch tier and shift",
+          "unit": "pct1",
           "items": [
             [
-              "Afternoon_13_19",
-              50.266666666666666
+              "Diagnostic_Center \u00b7 Afternoon (13-19)",
+              0.0007444360655103737
             ],
             [
-              "Morning_07_13",
-              73.75
+              "Diagnostic_Center \u00b7 Morning (07-13)",
+              0.0008644657835097311
+            ],
+            [
+              "Suburban_Satellite \u00b7 Afternoon (13-19)",
+              0.0011011952556837733
+            ],
+            [
+              "Suburban_Satellite \u00b7 Morning (07-13)",
+              0.0011922288857650644
+            ],
+            [
+              "Urban_Flagship \u00b7 Afternoon (13-19)",
+              0.0010382127520791433
+            ],
+            [
+              "Urban_Flagship \u00b7 Morning (07-13)",
+              0.011936365706343556
             ]
+          ]
+        },
+        {
+          "type": "line",
+          "title": "Wait by scheduled hour (minutes)",
+          "unit": "min",
+          "x": [
+            "07:00",
+            "08:00",
+            "09:00",
+            "10:00",
+            "11:00",
+            "12:00",
+            "13:00",
+            "14:00",
+            "15:00",
+            "16:00",
+            "17:00",
+            "18:00"
+          ],
+          "series": [
+            {
+              "name": "Median",
+              "values": [
+                76.06666666666666,
+                75.88333333333334,
+                76.08333333333333,
+                76.1,
+                76.08333333333333,
+                50.266666666666666,
+                50.36666666666667,
+                50.416666666666664,
+                50.15,
+                50.18333333333333,
+                50.233333333333334,
+                50.25
+              ]
+            },
+            {
+              "name": "P90",
+              "values": [
+                118.01666666666667,
+                117.95,
+                117.85,
+                118.01666666666667,
+                117.83333333333333,
+                86.33666666666662,
+                86.75,
+                87.01666666666667,
+                86.8,
+                86.68333333333334,
+                86.89000000000016,
+                86.83333333333333
+              ]
+            }
           ]
         }
       ]
@@ -185,8 +300,9 @@
       "note": "Kiosk data covers 12% of appointments.",
       "charts": [
         {
+          "type": "bars",
           "title": "Share of check-ins with a queue-threshold breach",
-          "unit": "pct",
+          "unit": "pct1",
           "items": [
             [
               "CLN-ACC-01",
@@ -239,6 +355,7 @@
           ]
         },
         {
+          "type": "bars",
           "title": "Average queue depth at check-in",
           "unit": "num",
           "items": [
@@ -296,9 +413,10 @@
     },
     {
       "title": "Lab turnaround",
-      "note": "Hours from sample collection to result. Orders with negative times excluded.",
+      "note": "Hours from sample collection to result, all lab orders.",
       "charts": [
         {
+          "type": "bars",
           "title": "Median turnaround by test panel",
           "unit": "hours",
           "items": [
@@ -325,16 +443,27 @@
           ]
         },
         {
-          "title": "Median turnaround and analyzer downtime",
-          "unit": "hours",
+          "type": "grouped",
+          "title": "Turnaround: normal operation vs analyzer downtime (hours)",
+          "unit": "hours2",
+          "series": [
+            "Median",
+            "P90"
+          ],
           "items": [
             [
-              "No downtime",
-              0.6136111111111111
+              "Normal operation",
+              [
+                0.6136111111111111,
+                1.4219444444444445
+              ]
             ],
             [
-              "Downtime",
-              1.8630555555555555
+              "Analyzer downtime",
+              [
+                1.8630555555555555,
+                2.685
+              ]
             ]
           ]
         }

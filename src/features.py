@@ -76,7 +76,7 @@ def make_X(df, include_sms=False):
         s = X[c].astype("object")
         X[c] = s.where(s.notna(), np.nan)
     for c in num:
-        X[c] = pd.to_numeric(X[c], errors="coerce")
+        X[c] = pd.to_numeric(X[c], errors="coerce").astype(float)
     return X
 
 
