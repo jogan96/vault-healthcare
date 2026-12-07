@@ -1,13 +1,24 @@
-pandas>=2.0
-numpy
-pyarrow
+# Data processing
+numpy==2.2.6
+pandas==2.2.3
+pyarrow==23.0.1
+
+# Visualization
+matplotlib==3.10.8
+seaborn==0.13.2
+plotly==6.5.0
+
+# Machine learning
+scikit-learn==1.7.2
+statsmodels==0.14.6
+
+# Dashboard
+streamlit==1.52.2
+
+# Utilities
+requests==2.32.5
+holidays==0.84
+python-dotenv==1.2.1
+
+# Development
 jupyter
-matplotlib
-seaborn
-plotly
-scikit-learn
-streamlit
-requests
-holidays
-python-dotenv
-statsmodels

@@ -1,5 +1,5 @@
 {
-  "min_cell_size": 20,
+  "min_cell_size": 30,
   "test_appointments": 303966,
   "tier_counts": {
     "Low": 179466,
