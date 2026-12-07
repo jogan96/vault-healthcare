@@ -28,7 +28,7 @@ READ_COLUMNS = sorted(set(
     ["appointment_id", "patient_id", "scheduled_local", "scheduled_month", TARGET, "has_sms",
      "sms_delivery_state", "sms_patient_response", "sms_lead_time_hours"]
     + CATEGORICAL + AUDIT_COLUMNS + [c for c in NUMERIC if not c.startswith("prior_")]))
-MIN_CELL = 20          # groups smaller than this are never reported
+MIN_CELL = 30          # groups smaller than this are never reported
 HIGH_SHARE = 0.10      # High tier = top 10% of risk scores
 MEDIUM_SHARE = 0.30    # Medium tier = next 20% (top 30% overall)
 

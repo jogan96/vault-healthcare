@@ -1,6 +1,0 @@
-data/
-docs/
-notebooks/
-.venv/
-.git/
-__pycache__/
