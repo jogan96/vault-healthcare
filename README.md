@@ -35,7 +35,7 @@ Outpatient clinics across 12 sites in 7 African cities lose capacity when patien
 - **Support patients who live far away:** call them before their appointment, or offer telehealth follow-ups where suitable.
 - **Confirm call-centre bookings:** add a confirmation step or follow-up call for appointments booked by phone.
 - **Test shorter reminder timing:** trial reminders sent 24–48 hours ahead instead of 72, and compare no-show rates.
-**Make it easy to cancel or reschedule:** let patients reply to the SMS reminder (or call a simple line) to cancel or move their appointment, so the slot can be offered to someone else.
+- **Make it easy to cancel or reschedule:** let patients reply to the SMS reminder (or call a simple line) to cancel or move their appointment, so the slot can be offered to someone else.
 - **Use the triage tool daily:** flag high-risk appointments each morning so staff can follow up first.
 - **Spread the morning load:** stagger morning appointment slots, and add staff to morning shifts at urban flagship clinics.
 - **Prevent lab breakdowns:** schedule regular equipment maintenance and agree a backup plan (spare equipment or a partner lab) for when machines fail.
@@ -139,7 +139,27 @@ This should print `Written: .../docs/schema_overview.md`.
 
 ## Run the app locally
 
-<!-- Hawa (with Paul): once the Streamlit app is merged -->
+1. Within the terminal, run:
+```
+python -m streamlit run app/streamlit_app.py
+```
+
+2. The terminal will print a local URL and the app opens in your browser, usually `http://localhost:8501`
+
+3. To quit the app, within the terminal press `Ctrl + c` on your keyboard.
+
+> **First-time Streamlit setup:** If it is your first time using Streamlit you may be asked to input your email for helpful emails and promotions. Just press Enter to leave that blank.
+
+> **Troubleshoot:** Make sure to install the necessary code using either the requirements file:
+```
+pip install -r requirements.txt
+```
+
+or by specifically downloading Streamlit with pip:
+
+```
+pip install streamlit
+```
 
 ## The model
 
