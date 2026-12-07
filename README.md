@@ -6,7 +6,7 @@ Decision-support tool for outpatient clinics: understanding no-shows, waiting-ro
 
 ## Links
 
-<!-- Paul: live app link (Streamlit) – note the app may take a moment to wake up -->
+- **Live app:** [HOPES Triage](https://hopes-triage.streamlit.app/). It may take a minute to wake up if nobody has used it recently.
 <!-- Stella: walkthrough video link -->
 
 ## The problem
@@ -26,7 +26,7 @@ Outpatient clinics across 12 sites in 7 African cities lose capacity when patien
 
 **Operations** (Stella)
 - **Morning rush:** waiting times roughly double during morning shifts, especially at urban flagship clinics, and more patients leave without being seen.
-- **Lab delays:** lab turnaround time doubles when equipment breaks down. This happens across all clinic tiers and specialties.
+- **Lab delays:** during analyser downtime, lab results take about three times longer (typically 37 min normally vs 112 min during downtime). This happens across all clinic tiers and specialties.
 - **Kiosk verification** doesn't affect waiting time (checked with both the median and the 90th percentile).
 - **No clear effect** from weather or public holidays on waiting time.
 
@@ -73,6 +73,7 @@ Run these scripts in order from the repo root (for example, `python src/ingest.p
 | 7 | `build_dataset.py` | `data/processed/analysis_dataset.parquet`; `docs/build_report.md` |
 | 8 | `make_overview.py` | `app/artifacts/overview.json` (aggregate tables for the Overview tab; groups under 30 hidden) |
 | 9 | `train.py` | `app/artifacts/` (model, risk thresholds, model summary); `docs/model_report.md` |
+| 10 | `model_card.py` (optional) | `docs/model_privacy_summary.md` (what the model file contains, for the privacy review) |
 
 Re-running the pipeline refreshes every number in the app.
 
@@ -95,7 +96,7 @@ Column descriptions are in `docs/data_dictionary.md`. Decisions are in `DECISION
 You need:
 
 - **Git**: check with `git --version`. If it's not recognised, install it from [git-scm.com](https://git-scm.com), then reopen your terminal.
-- **Python 3.10 or newer**: check with `python --version`. If needed, install it from [python.org](https://www.python.org) and tick **"Add python.exe to PATH"** during setup.
+- **Python 3.10 to 3.12**: check with `python --version`. Newer versions may not install the pinned packages. If needed, install it from [python.org](https://www.python.org) and tick **"Add python.exe to PATH"** during setup.
 - **Access to the team Google Drive** for the data files.
 
 ## Setup
@@ -176,8 +177,8 @@ The analysis dataset combines `patient_id` with age, gender, city, distance and 
 - **A stronger model:** add booking lead time, cancellation history and full visit history as inputs.
 - **Weather forecasts:** use a forecast feed so upcoming appointments can be scored with expected weather.
 - **Automatic refresh:** connect the pipeline to the live clinic database and run it on a schedule, so the app stays up to date.
+- **Daily risk list:** connected securely to the clinic's booking system, rank each day's appointments by no-show risk, with filters by clinic and date, so staff know who to contact first.
 
-<!-- Team: add any improvements you'd suggest from your own work -->
 
 ## Team workflow
 
