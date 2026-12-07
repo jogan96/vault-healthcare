@@ -98,6 +98,13 @@ COLUMNS = {
     "queue_depth_at_checkin": ("Queue depth when the patient checked in.", "triage_kiosk_events.jsonl", "DE-17"),
     "triage_acuity": ("Triage acuity level, 1 to 4.", "triage_kiosk_events.jsonl", "DE-17"),
     "has_metadata": ("True if the event had a metadata object (95%).", "triage_kiosk_events.jsonl", "DE-17"),
+    "appt_date": ("Local calendar date of the appointment, used to join external data.", "derived", "DE-18"),
+    "is_public_holiday": ("True if the appointment date is a public holiday in the clinic's country. Eid dates are estimated, as they follow the lunar calendar.", "Python holidays package", "DE-18"),
+    "holiday_name": ("Name of the public holiday, if any, in the package's default language for each country (e.g. Arabic for Egypt and Morocco). Blank on non-holidays. Eid dates are estimated, as they follow the lunar calendar.", "Python holidays package", "DE-18"),
+    "temp_max_c": ("Maximum temperature in the clinic's city that day (°C).", "Open-Meteo", "DE-18"),
+    "temp_min_c": ("Minimum temperature in the clinic's city that day (°C).", "Open-Meteo", "DE-18"),
+    "rain_mm": ("Total rainfall in the clinic's city that day (mm).", "Open-Meteo", "DE-18"),
+    "is_rainy_day": ("True if rainfall was 1 mm or more.", "Open-Meteo", "DE-18"),
 }
 
 # Descriptions that differ by table: (table, column): (description, source, decision)

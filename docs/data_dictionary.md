@@ -38,8 +38,8 @@ One row per appointment. The main table for analysis and the app. Rows: 2,000,00
 | `roster_date` | str | 0.0% | Scheduled date (local, YYYY-MM-DD); used to join the roster. | derived |  |
 | `birth_year` | int64 | 0.0% | Patient birth year. Conflicts between visits resolved by most common value. | patients | DE-05 |
 | `gender` | category | 0.0% | Patient gender: F, M or Unknown. | patients | DE-04, DE-05 |
-| `city` | category | 0.0% | Clinic city. | clinics |  |
-| `country` | category | 0.0% | Clinic country, added from city. | clinics | DE-09 |
+| `city` | str | 0.0% | Clinic city. | clinics |  |
+| `country` | str | 0.0% | Clinic country, added from city. | clinics | DE-09 |
 | `timezone` | category | 0.0% | Clinic time zone (e.g. Africa/Lagos), added from city. | clinics | DE-08 |
 | `branch_tier` | category | 0.0% | Clinic tier: Urban_Flagship, Suburban_Satellite, Diagnostic_Center. | clinics |  |
 | `consultation_rooms` | int64 | 0.0% | Number of active consultation rooms at the clinic. | clinics |  |
@@ -83,6 +83,13 @@ One row per appointment. The main table for analysis and the app. Rows: 2,000,00
 | `scheduled_weekday` | str | 0.0% | Day of the week of the scheduled time (local). | derived |  |
 | `scheduled_hour` | int32 | 0.0% | Hour of the scheduled time (local, 7 to 18). | derived |  |
 | `scheduled_month` | str | 0.0% | Month of the scheduled time (YYYY-MM). | derived |  |
+| `appt_date` | datetime64[us] | 0.0% | Local calendar date of the appointment, used to join external data. | derived | DE-18 |
+| `holiday_name` | str | 96.5% | Name of the public holiday, if any, in the package's default language for each country (e.g. Arabic for Egypt and Morocco). Blank on non-holidays. Eid dates are estimated, as they follow the lunar calendar. | Python holidays package | DE-18 |
+| `is_public_holiday` | bool | 0.0% | True if the appointment date is a public holiday in the clinic's country. Eid dates are estimated, as they follow the lunar calendar. | Python holidays package | DE-18 |
+| `temp_max_c` | float64 | 0.0% | Maximum temperature in the clinic's city that day (°C). | Open-Meteo | DE-18 |
+| `temp_min_c` | float64 | 0.0% | Minimum temperature in the clinic's city that day (°C). | Open-Meteo | DE-18 |
+| `rain_mm` | float64 | 0.0% | Total rainfall in the clinic's city that day (mm). | Open-Meteo | DE-18 |
+| `is_rainy_day` | bool | 0.0% | True if rainfall was 1 mm or more. | Open-Meteo | DE-18 |
 
 ## appointments
 
