@@ -1,7 +1,5 @@
 # Engineering & Analytical Decision Log
 
-**Team Name:** Team Jessy
-
 **Industry Track:** Healthcare & Life Sciences
 
 **Project:** Outpatient Clinic Capacity, No-Shows & Turnaround Bottlenecks
@@ -34,7 +32,7 @@ Entries DE-01 to DE-17 are recorded by Jessica (data engineering). Evidence: doc
 | 2026-11-28 | **DE-16:** Split the clean ledger into patients (239,849), clinics (12) and appointments (2,000,000); kept insurance_plan and distance_km per appointment. *(Decided)* | Keep one wide ledger, or move insurance and distance to patients | Repeated patient and clinic details can drift out of sync. Insurance and distance can change between visits. The analysis dataset re-joins the tables, so analysts still use one table. | @jogan96 |
 | 2026-11-29 | **DE-17:** Parsed the kiosk events and summarised them per appointment (event flags, highest queue depth and triage acuity, event count); the ledger's appointment_status is the source of truth for walkouts. *(Decided)* | Use the kiosk walkout flag, or keep one row per event | 250,000 events on about 12.5% of appointments; no event times; 5% without metadata. All 1,537 kiosk walkouts are Left_Without_Seen in the ledger, but the ledger has 10,335, so the kiosk catches only 15%. | @jogan96 |
 | 2026-12-02 | **DE-18:** Added public holidays (by country) and daily weather (by city) to the analysis dataset, joined on the local appointment date. *(Decided)* | Not adding external data at all; also adding transport data | Holidays from the Python holidays package. Dates were checked against each country's calendar; Islamic holidays (Eid, Prophet's Birthday) are estimated as they follow the lunar calendar, and can differ by a day between countries. Holiday names are kept in each country's language as provided by the package (e.g. Arabic for Egypt and Morocco, Kinyarwanda for Rwanda); dates are unaffected. Weather from Open-Meteo (CC BY 4.0), whose free tier is for non-commercial use; the build lab is a non-commercial learning programme (confirmed with the programme lead), and the terms must be rechecked if the product becomes commercial. Weather covers all 7 cities for every day with no gaps and matches each city's climate, but model-based data tends to over-count light-rain days, so "rainy day" is approximate. Effects may differ by country: holiday counts vary (11–20 per country), Eid mainly applies in Egypt, Morocco, Nigeria and Kenya, and weather depends on each city's climate, with one city per country. Transport not sourced: no consistent free source for all 7 cities, and distance to clinic is already a proxy for access. Initial EDA found no holiday or rain effect on no-shows (21.1% on holidays vs 21.2% otherwise), so holidays are not used in the model. | @jogan96 |
-| 2026-12-05 | **DE-19:** The app reads only aggregate outputs from the pipeline (make_overview.py, train.py), never patient-level data. *(Decided)* | Uploading the dataset to the app; exporting charts by hand | Keeps patient data off the public app while staying connected to the pipeline. Verified on 5 Dec: re-running `make_overview.py` reproduced the committed `overview.json` exactly. The minimum group-size setting has since been raised from 20 to 30 in `make_overview.py`, with `min_cell_size` also set to 30 in `summary.json`. Paul confirmed that the dataset contains no individual appointment records and that values entered into the Streamlit Triage form are not saved or recorded. The model privacy report was reviewed, and the SHA-256 hash independently calculated for `model.joblib` matched the hash in the report. The model file was not opened or executed. Paul confirmed that the 30-record suppression rule also applies to the clinic-level kiosk statistics and lab turnaround breakdowns by test panel in `overview.json`. | @jogan96 (with Paul) |
+| 2026-12-05 | **DE-19:** The app reads only aggregate outputs from the pipeline (make_overview.py, train.py), never patient-level data. *(Decided)* | Uploading the dataset to the app; exporting charts by hand | Keeps patient data off the public app while staying connected to the pipeline. Verified on 5 Dec: re-running `make_overview.py` reproduced the committed `overview.json` exactly. The minimum group-size setting has since been raised from 20 to 30 in `make_overview.py`, with `min_cell_size` also set to 30 in `summary.json`. Paul confirmed that the dataset contains no individual appointment records and that values entered into the Streamlit Triage form are not saved or recorded. The model privacy report was reviewed, and the SHA-256 hash independently calculated for `model.joblib` matched the hash in the report. The model file was not opened or executed. Paul confirmed that the 30-record suppression rule also applies to the clinic-level kiosk statistics and lab turnaround breakdowns by test panel in `overview.json`. Live app deployed on 7 Dec on Streamlit Community Cloud.| @jogan96 (with Paul) |
 
 
 
@@ -72,12 +70,143 @@ Full definitions, fields and edge cases: `docs/metric_definitions.md`. All metri
 
 ## 3. Modeling, AI & Architecture Trade-Offs
 
-*To be completed by Paul as modelling decisions are made.*
+Modelling and app decisions, recorded by Paul (MLE-01 to MLE-22).
 
 | Date | Decision | Alternatives Considered | Rationale & Trade-Off | Owner |
 |---|---|---|---|---|
 | 2026-12-06 | **MLE-01:** Switch the app from FastAPI/Hugging Face to Streamlit Community Cloud. The prototype app is a Streamlit app (`app/streamlit_app.py`) hosted on Streamlit Community Cloud. | Paid Hugging Face plan (cost); Render (separate repo, sleeps); local tunnel (temporary). | **Rationale:** The free Hugging Face tier does not support free Docker hosting, and Gradio offers only ZeroGPU. Streamlit Community Cloud offers free hosting from GitHub. **Trade-offs:** Model, features, training and artifacts remain unchanged; FastAPI/Docker files removed; `scikit-learn` pinned to `1.7.2`; free apps sleep when idle; repo owner must configure link sharing; model and aggregate files require privacy review (Sewa) before the repo goes public. | @Emakporpaul |
 
+### A. Scope and definitions
+
+#### MLE-02 Product scope: a no-show risk triage tool
+- *Decision:* The prototype scores an appointment's no-show risk, assigns a tier (Low, Medium, High), suggests a staff action and shows the factors behind the score ("what raises this risk"). It does not book or change appointments.
+- *Why:* The team plan is about triage and prioritising follow-up. Explaining each score and pairing it with an action makes the AI output usable by staff.
+- *Alternatives:* AI chatbot (staff ask "which appointments tomorrow are high risk?"), full scheduling system. Both left as later add-ons.
+- *Status:* Decided.
+
+#### MLE-03 Product name: HOPES Triage
+- *Decision:* The product is called HOPES Triage, short for Healthcare Outpatient Prediction & Evaluation Support.
+- *Why:* The team chose a name built from the team's surname initials (H, O, P, E, S).
+- *Status:* Agreed by the team.
+
+#### MLE-04 Population and target definition
+- *Decision:* Model the 1,519,953 booked appointments (walk-ins excluded). Target: No_Show = 1; Completed and Left_Without_Seen = 0. Baseline no-show rate 21.23%.
+- *Why:* A walk-in has no booking, so it cannot be a no-show. The definition matches Hawa's EDA (PR #56). Leadership's ~24% figure is probably explained by cancellations that never reach the ledger, since it has no Cancelled status.
+- *Alternatives:* Use all 2,000,000 rows (would give roughly 16% and dilute the target); drop Left_Without_Seen rows.
+- *Impact:* "No-show" in the app means the ledger's No_Show only. Stated as a limitation.
+- *Status:* Decided; aligned with Hawa's EDA.
+
+#### MLE-05 Score the day before the visit, using only booking-time information
+- *Decision:* Every model input must be known the day before the appointment. Columns that exist only after the patient arrives (check-in, consultation, wait time, kiosk events, lab orders, HMO claims, EHR outage minutes) are excluded.
+- *Why:* For no-shows those columns are blank, so using them would leak the answer and make offline scores meaningless.
+- *Alternatives:* Score on the morning of the visit (more reminder data, less time to act).
+- *Status:* Decided.
+
+#### MLE-06 Booking lead time not used
+- *Decision:* No booking lead time feature.
+- *Why:* The ledger has no booking date (confirmed). sms_lead_time_hours is when a reminder was sent, not when the visit was booked.
+- *Follow-up:* Add the feature if clinics start recording booking dates (see Future improvements in the README).
+- *Status:* Decided.
+
+### B. Features
+
+#### MLE-07 Features used
+- *Decision:* Specialty, booking channel, clinic, city, branch tier, insurance plan, distance, weekday, hour, shift, consultation rooms, and optional patient history (earlier visits, earlier no-show rate, computed from earlier visits only).
+- *Why:* Known at booking time and defensible. History is computed only from earlier appointments, so it cannot leak the label. In this data it adds almost nothing, so it stays optional in the form.
+- *Status:* Decided.
+
+#### MLE-08 Age, gender and roster staffing excluded
+- *Decision:* Gender, age and roster staffing are not model inputs. Gender and age are kept only for the fairness check.
+- *Why:* No-show rates are flat across age and gender (about 21%), and dropping them left accuracy unchanged (ROC-AUC 0.594). Leaving them out also keeps the public form free of personal attributes.
+- *Status:* Decided. Matches Hawa's EDA.
+
+#### MLE-09 Public holidays and weather excluded
+- *Decision:* is_public_holiday, rain and temperature are not model inputs, and there is no holiday field in the form.
+- *Why:* No effect found: 21.1% no-shows on holidays against 21.2% on other days; rain and temperature bands were flat (21.1% to 21.3%). Adding the holiday flag also made predictions unstable: one identical test appointment moved from 41% to 67%. Weather in the data is the actual weather, which the app could not know the day before.
+- *Alternatives:* Keep the flag (adds noise); use forecast weather (not in the dataset).
+- *Status:* Decided; Hawa's EDA agrees; team lead informed (see DE-18).
+
+#### MLE-10 SMS fields stay out of the risk score; used for suggested actions
+- *Decision:* The score ignores SMS fields. Reminder status drives the suggested action and a documentation note. Status labels shown to staff: "Not sent", "Failed to deliver", "Delivered, patient confirmed", and so on. Wording matches DE-12.
+- *Why:* Only about 16% of appointments (21% of booked) have an SMS log, and a blank means "no log entry", not proof that nothing was sent. Records are linked to fewer no-shows (17% against 22.3%), but delivery and reply made no difference, which points to selection, not a reminder effect. Reminders sent 72 hours ahead show higher no-shows (25.3%) than those sent 2 to 48 hours ahead (about 16%). Adding SMS features moved ROC-AUC only from 0.594 to 0.604.
+- *Impact:* No causal claim that reminders reduce no-shows. "Not sent" is an operational status for staff, not a statistic about reminders.
+- *Status:* Decided; wording confirmed by the team lead.
+
+#### MLE-11 Keep the full feature set for the demo
+- *Decision:* Keep the wider feature set, although three features give the same accuracy.
+- *Why:* A model with only channel, insurance and distance scored ROC-AUC 0.594, identical to the full model, and an explicit 15 km flag added nothing because the trees already find the step. Clinic names with the city were requested for the form.
+- *Follow-up:* Consider dropping city, branch tier, specialty and rooms in a later version.
+- *Status:* Decided.
+
+### C. Model
+
+#### MLE-12 Modelling method
+- *Decision:* Time-based split (train 911,980, validation 304,007, test 303,966 appointments). Logistic regression baseline, gradient boosting (scikit-learn HistGradientBoostingClassifier), isotonic calibration on the validation set. High tier = top 10% of risk scores, Medium = next 20%, cut-offs taken from validation.
+- *Why:* A time split tests on the future, as in real use. The gradient boosting model handles blanks and categories with few dependencies. Calibration makes "24%" mean about 24 in 100. Tiers follow what staff can act on.
+- *Alternatives:* LightGBM (extra dependency, same role); random split (leaks patients' futures); tuning (no gain, since three features already reach the ceiling).
+- *Status:* Decided.
+
+#### MLE-13 Evaluation and the claim we make
+- *Decision:* Judge the model by ranking quality in the top tiers, not accuracy. Test results: ROC-AUC 0.594, PR-AUC 0.281 against a 0.213 base rate; the top 10% of risk captures about 16% of no-shows (about 1.6 times better than random).
+- *Why:* With a 21% event, accuracy would look fine for a useless model.
+- *Impact:* We describe the tool as helping decide who to call first, not as predicting individual no-shows. The 12 clinics have near-identical no-show rates (21 to 22%), which is unusual for real clinics, so results are presented as findings on the case-study dataset.
+- *Status:* Decided.
+
+#### MLE-14 Fairness and proxy check
+- *Decision:* Check accuracy and calibration by gender, insurance plan, branch tier and age band. Flag insurance plan and distance as possible proxies for income or location.
+- *Why:* The model could point extra attention at self-pay or distant patients. Accuracy is similar across groups (ROC-AUC 0.57 to 0.60) and average predicted risk is close to the observed rate in each.
+- *Impact:* Suggested actions offer help (reminders, calls, rebooking) and never penalise a patient.
+- *Status:* Decided; part of Sewa's fairness review.
+
+#### MLE-15 Suggested action rules
+- *Decision:* High risk and no reminder sent: phone now. Failed to deliver: phone. Patient asked to reschedule: offer a new slot, whatever the tier. Medium: reminder or second reminder. Low: standard reminder.
+- *Why:* A score without an action is hard to use, and failed or missing reminders change what staff should do.
+- *Status:* Decided for the prototype; would need confirming with clinic operations before real use.
+
+### D. Privacy
+
+#### MLE-16 Privacy by design; minimum group size 30
+- *Decision:* No patient lookup, nothing stored, no patient-level rows. The app loads only the trained model and aggregate files. Any group under 30 appointments is hidden (DE-19, raised from 20).
+- *Why:* The repo goes public on 8 Dec and the team rule is n < 30. All artifact files are scanned for identifier fields (none found), and the smallest reported group has 6,344 appointments.
+- *Status:* Agreed (DE-19).
+
+#### MLE-17 Model privacy summary for Sewa's review
+- *Decision:* src/model_card.py produces docs/model_privacy_summary.md listing what model.joblib contains, with automated checks and the file's SHA-256. The reviewer reads this report and does not open the joblib file.
+- *Why:* A joblib file cannot be read directly, and opening one can run code. Checks pass: the largest stored array has 254 values against 911,980 training rows, and nothing resembling a training table is stored. A model derived from patient data keeps a low but non-zero re-identification risk.
+- *Impact:* Rerun after any retrain.
+- *Status:* Approved by Sewa (7 Dec).
+
+### E. Overview tab and app
+
+#### MLE-18 Overview content and definitions
+- *Decision:* The Overview uses Stella's and Hawa's definitions and is generated by src/make_overview.py into app/artifacts/overview.json: typical and slowest-10% wait (invalid waits excluded, DE-14), walkout rate, waits and walkouts by branch tier and shift, hourly wait line, lab result time (normal vs analyzer downtime), kiosk queue-breach rate, no-show rate by distance, channel, insurance and weekday.
+- *Why:* The numbers must match the team's analysis (21.2% no-shows, typical wait 65 min, slowest 10% 111 min, lab 43 and 113 min, downtime 112 against 37 min). Lab orders with a result before the sample are excluded (none found); lab times are in minutes; walkout rate keeps Stella's denominator (all appointments, so 0.5%).
+- *Presentation:* Plain-English labels ("typical", "9 in 10 patients wait less than this"), one computed takeaway per section, bars at least 15% above their chart's average highlighted, 7 cards in rows of 4 and 3, the distance chart included.
+- *Status:* Agreed with the team lead.
+
+#### MLE-19 Layout: two tabs, Overview first
+- *Decision:* Tab 1 is the Overview (problem sections on top, model summary below); tab 2 is Triage.
+- *Why:* Show the problem first, then the action.
+- *Status:* Agreed.
+
+#### MLE-20 Reproducibility and hosting safeguards
+- *Decision:* Pin scikit-learn==1.7.2 (and streamlit and plotly) so model.joblib loads on the host. The app re-reads artifact files whenever they change.
+- *Why:* Pickled models can fail across scikit-learn versions. A stale cache once left an old overview.json on screen after a fix.
+- *Status:* Agreed by the team lead.
+
+### F. Process
+
+#### MLE-21 Git workflow
+- *Decision:* All work on a branch with a pull request, teammates as reviewers, Hawa merging, Sewa checking privacy before the repo goes public. Data, trained models and local test folders are never committed without review.
+- *Why:* The team's house rule after earlier commits went straight to main (PR #53).
+- *Status:* Agreed.
+
+#### MLE-22 Deferred
+- *Cancellations:* the ledger has no Cancelled status; recommended by Hawa.
+- *Booking lead time:* needs a booking date (MLE-06).
+- *SMS in the score:* revisit if reminder timing and coverage improve (MLE-10).
+- *Trim the feature set* in a later version (MLE-11).
+- *Status:* Open for future work.
 ---
 
 ## 4. Known Limitations & Next Steps
@@ -95,13 +224,7 @@ Full definitions, fields and edge cases: `docs/metric_definitions.md`. All metri
 - **No official lab turnaround target exists.** Slow orders are flagged against a team-chosen benchmark per panel.
 - **Duplicate handling affects every rate.** 30,000 duplicate IDs are removed, and the keep rule changes counts if duplicates conflict.
 
-**Next steps**
 
-1. Check timezones by comparing kiosk `tz_offset` with the ledger timestamps before reporting wait times.
-2. Use kiosk `LWBS_EXIT_DETECTED` events to estimate how long walkouts waited.
-3. Test whether SMS lead time and reply (`CONFIRMED` vs `NO_REPLY`) predict no-shows, and recommend reminder timing from it.
-4. Compare `active_doctors` with `consultation_rooms` per shift to confirm the primary capacity unit.
-5. Add external context (public holidays, weather, transport) and test its effect on no-shows.
 
 ---
 
@@ -217,4 +340,6 @@ These manual tests are preliminary observations only. They do not establish that
 | 2026-12-03 | Assigned metric decision owners (@Hawa-Hardy, @Pee-Lagho) and added plain-language no-show EDA summary & caveats | @Hawa-Hardy |
 | 2026-12-05 | Added privacy review update for PRs #50, #51 and #53 to #58, the #49 removal, the notebook rule and access notes to section 5 | @sewaesque |
 | 2026-12-07 | Updated the decision log with MLE-01 and DE-19 updates, and added the PR #61 governance review findings, including aggregate JSON checks, model privacy report review, SHA-256 comparison, developer confirmations and suppression-rule confirmation | @sewaesque |
+| 2026-12-07 | README: live app link, model_card.py in pipeline, Python 3.10 to 3.12, lab finding updated, daily risk list added | @jogan96 |
+| 2026-12-08 | Added Paul's modelling decisions to Section 3 as MLE-02 to MLE-22 (his hosting entry merged into MLE-01) | @jogan96 (for Paul) |
 | 2026-12-08 | Added initial qualitative fairness review findings from live app testing, covering booking channel, distance, insurance, specialty, clinic and reminder-status observations, with recommendations for further evaluation | @sewaesque |
