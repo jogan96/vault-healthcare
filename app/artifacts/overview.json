@@ -3,37 +3,43 @@
     {
       "value": 0.21226511609240548,
       "unit": "pct1",
-      "label": "of booked appointments are no-shows"
+      "label": "no-show rate (booked appointments)"
     },
     {
       "value": 64.65,
       "unit": "min",
-      "label": "median wait before consultation"
+      "label": "typical wait before consultation"
     },
     {
       "value": 110.56666666666666,
       "unit": "min",
-      "label": "P90 wait (9 in 10 wait less than this)"
+      "label": "9 in 10 patients wait less than this"
     },
     {
       "value": 0.005219214587742648,
       "unit": "pct1",
-      "label": "of appointments end in a walkout (left without being seen)"
+      "label": "walkout rate (left without being seen)"
     },
     {
-      "value": 0.7166666666666667,
-      "unit": "hours2",
-      "label": "median lab turnaround"
+      "value": 0.2493896743727376,
+      "unit": "pct1",
+      "label": "kiosk check-ins hitting a queue breach"
     },
     {
-      "value": 1.8819444444444444,
-      "unit": "hours2",
-      "label": "P90 lab turnaround"
+      "value": 43.0,
+      "unit": "min",
+      "label": "typical lab result time (about 0.7 h)"
+    },
+    {
+      "value": 112.91666666666667,
+      "unit": "min",
+      "label": "9 in 10 lab results are back within this (about 1.9 h)"
     }
   ],
   "sections": [
     {
       "title": "No-shows",
+      "takeaway": "About 21% of booked appointments are no-shows, but 31% beyond 15 km (against 19% within it), 26% for call-center bookings and 25% for self-pay patients.",
       "note": "Booked appointments only (walk-ins excluded).",
       "charts": [
         {
@@ -152,15 +158,71 @@
     },
     {
       "title": "Waits and walkouts",
-      "note": "Check-in to consultation start, visits with invalid times excluded. P90 means 9 in 10 patients wait less. Walkout rate is the share of all appointments, including no-shows, that ended with the patient leaving without being seen.",
+      "takeaway": "The typical wait is 65 min, but Urban Flagship \u00b7 Morning (07-13) is slowest at 90 min (about 51 min elsewhere) and has the most walkouts (1.2%).",
+      "note": "Time from check-in to the start of the consultation (invalid times excluded). Typical is the middle patient; slowest 10% is the wait that 9 in 10 patients beat. Walkout rate is the share of all appointments, including no-shows, where the patient left without being seen.",
       "charts": [
         {
+          "type": "bars",
+          "title": "Typical wait by clinic (minutes)",
+          "unit": "min",
+          "items": [
+            [
+              "CLN-ACC-01",
+              69.48333333333333
+            ],
+            [
+              "CLN-ACC-02",
+              39.166666666666664
+            ],
+            [
+              "CLN-CAI-01",
+              85.7
+            ],
+            [
+              "CLN-CMN-01",
+              39.233333333333334
+            ],
+            [
+              "CLN-JNB-01",
+              69.61666666666666
+            ],
+            [
+              "CLN-JNB-02",
+              39.18333333333333
+            ],
+            [
+              "CLN-KGL-01",
+              39.13333333333333
+            ],
+            [
+              "CLN-LAG-01",
+              85.83333333333333
+            ],
+            [
+              "CLN-LAG-02",
+              57.266666666666666
+            ],
+            [
+              "CLN-LAG-03",
+              57.13333333333333
+            ],
+            [
+              "CLN-NBO-01",
+              85.91666666666667
+            ],
+            [
+              "CLN-NBO-02",
+              57.25
+            ]
+          ]
+        },
+        {
           "type": "grouped",
-          "title": "Wait by branch tier and shift (minutes)",
+          "title": "Wait before consultation by branch tier and shift (minutes)",
           "unit": "min",
           "series": [
-            "Median",
-            "P90"
+            "Typical",
+            "Slowest 10%"
           ],
           "items": [
             [
@@ -240,7 +302,7 @@
         },
         {
           "type": "line",
-          "title": "Wait by scheduled hour (minutes)",
+          "title": "Wait before consultation by scheduled hour (minutes)",
           "unit": "min",
           "x": [
             "07:00",
@@ -258,7 +320,7 @@
           ],
           "series": [
             {
-              "name": "Median",
+              "name": "Typical",
               "values": [
                 76.06666666666666,
                 75.88333333333334,
@@ -275,7 +337,7 @@
               ]
             },
             {
-              "name": "P90",
+              "name": "Slowest 10%",
               "values": [
                 118.01666666666667,
                 117.95,
@@ -297,6 +359,7 @@
     },
     {
       "title": "Congestion",
+      "takeaway": "About 25% of kiosk check-ins hit a queue breach. Kiosk data covers only 12% of appointments, so treat this as a guide.",
       "note": "Kiosk data covers 12% of appointments.",
       "charts": [
         {
@@ -412,57 +475,58 @@
       ]
     },
     {
-      "title": "Lab turnaround",
-      "note": "Hours from sample collection to result, all lab orders.",
+      "title": "Lab results",
+      "takeaway": "A typical lab result takes 43 min, but 112 min during analyzer downtime (3.0 times longer than the 37 min in normal operation).",
+      "note": "Minutes from sample collection to result. Orders with a result time before the sample time (data errors) are excluded (none found).",
       "charts": [
         {
           "type": "bars",
-          "title": "Median turnaround by test panel",
-          "unit": "hours",
+          "title": "Typical lab result time by test panel (minutes)",
+          "unit": "min",
           "items": [
             [
               "Hematology_CBC",
-              0.72
+              43.199999999999996
             ],
             [
               "Lipid_Metabolic",
-              0.7191666666666666
+              43.15
             ],
             [
               "Malaria_Rapid_Panel",
-              0.7152777777777778
+              42.916666666666664
             ],
             [
               "PCR_Molecular",
-              0.7161111111111111
+              42.96666666666667
             ],
             [
               "XRay_Ultrasound",
-              0.7119444444444445
+              42.71666666666667
             ]
           ]
         },
         {
           "type": "grouped",
-          "title": "Turnaround: normal operation vs analyzer downtime (hours)",
-          "unit": "hours2",
+          "title": "Lab result time: normal operation vs analyzer downtime (minutes)",
+          "unit": "min",
           "series": [
-            "Median",
-            "P90"
+            "Typical",
+            "Slowest 10%"
           ],
           "items": [
             [
               "Normal operation",
               [
-                0.6136111111111111,
-                1.4219444444444445
+                36.81666666666666,
+                85.31666666666666
               ]
             ],
             [
               "Analyzer downtime",
               [
-                1.8630555555555555,
-                2.685
+                111.78333333333333,
+                161.1
               ]
             ]
           ]
