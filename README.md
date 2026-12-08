@@ -139,27 +139,20 @@ This should print `Written: .../docs/schema_overview.md`.
 
 ## Run the app locally
 
-1. Within the terminal, run:
-```
-python -m streamlit run app/streamlit_app.py
-```
+Complete the **Setup** steps first (with `.venv` activated). The app uses the files already in `app/artifacts/`, so you don't need the data files to run it.
 
-2. The terminal will print a local URL and the app opens in your browser, usually `http://localhost:8501`
+1. From the repo folder, run:
 
-3. To quit the app, within the terminal press `Ctrl + c` on your keyboard.
+   ```
+   python -m streamlit run app/streamlit_app.py
+   ```
 
-> **First-time Streamlit setup:** If it is your first time using Streamlit you may be asked to input your email for helpful emails and promotions. Just press Enter to leave that blank.
+2. The app opens in your browser, usually at `http://localhost:8501`.
+3. To stop it, press `Ctrl + C` in the terminal.
 
-> **Troubleshoot:** Make sure to install the necessary code using either the requirements file:
-```
-pip install -r requirements.txt
-```
+> **First-time Streamlit setup:** you may be asked for your email. Just press Enter to skip.
 
-or by specifically downloading Streamlit with pip:
-
-```
-pip install streamlit
-```
+> **Troubleshooting:** if you see a "module not found" error, run `pip install -r requirements.txt` (Python 3.10 to 3.12).
 
 ## The model
 
