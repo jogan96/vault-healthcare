@@ -7,6 +7,7 @@ Decision-support tool for outpatient clinics: understanding no-shows, waiting-ro
 ## Links
 
 - **Live app:** [HOPES Triage](https://hopes-triage.streamlit.app/). It may take a minute to wake up if nobody has used it recently.
+- **Key findings report (5 slides):** [docs/findings_report.pdf](docs/findings_report.pdf)
 <!-- Stella: walkthrough video link -->
 
 ## The problem
