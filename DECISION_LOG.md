@@ -119,6 +119,74 @@ Owner: Sewa (@sewaesque).
 
 **Notebook rule (2026-12-05):** Notebooks must not save raw rows or previews of the data (such as df.head() outputs) in their saved outputs.
 
+
+### Fairness Review: Initial Qualitative App Testing (2026-12-08)
+
+An initial qualitative review of the live Streamlit triage app was conducted using representative inputs and controlled comparisons. The purpose was to observe how changes to selected input variables affected estimated no-show risk and suggested actions. These tests are illustrative and do not constitute a formal statistical fairness audit.
+
+**1. Booking channel**
+
+Booking channel produced noticeable differences in several controlled comparisons:
+
+- In an Accra Cardiology & Internal scenario, changing the booking channel from Call Center to Mobile App reduced estimated risk from 23% (Medium) to 16% (Low).
+- In a Diagnostics & Lab scenario, changing from Call Center to Mobile App also reduced estimated risk from 23% (Medium) to 16% (Low).
+- In another comparison, changing from Call Center to WhatsApp Bot reduced estimated risk from 23% to 16%.
+
+The model identified Call Center as a positive risk contributor in some results. This raises a fairness consideration: booking channel may reflect differences in access to digital services, rather than a patient's willingness or ability to attend an appointment.
+
+**2. Distance**
+
+In a controlled comparison, reducing the entered distance from 500 km to 10 km reduced estimated risk by 16 percentage points, from 39% to 23%.
+
+Distance was also identified as a risk contributor in the model's explanations. Greater distance may reflect transport and access barriers. The model team should assess whether predictions and suggested interventions differ across distance groups, and whether the model is being used appropriately for clinics and patients outside its represented conditions.
+
+**3. Insurance**
+
+Changing insurance from Self Pay Cash to HMO Corporate in one controlled scenario reduced estimated risk from 42% to 39%, with both results remaining High risk.
+
+HMO Retail, National Health Scheme and Unknown were also tested in an Accra scenario. These produced 16% Low-risk results in the tested Mobile App configuration. These observations are limited to the scenarios tested and do not establish how insurance affects predictions across the full dataset.
+
+Insurance-related predictions warrant further review because insurance category may be associated with differences in financial circumstances and access to care.
+
+**4. Specialty and clinic**
+
+The six available specialty categories were tested: Cardiology & Internal, Dental & Optical, Diagnostics & Lab, General Out-Patient, OB/GYN and Pediatrics.
+
+No consistent risk difference attributable to specialty was established from the limited comparisons. Several clinic locations, including Accra, Cairo, Johannesburg, Kigali, Lagos and Nairobi, were also tested. Some tested configurations returned the same 16% Low-risk result. This does not establish that clinic or specialty has no effect across all cases.
+
+**5. Reminder status and suggested actions**
+
+All seven available reminder statuses were tested. In the low-risk scenarios, the estimated probability often remained at 16%, although suggested actions varied depending on the reminder status.
+
+Examples included:
+- Not sent: recommend sending a standard reminder and recording it.
+- Failed to deliver: No extra action.
+- Delivered, no reply: No extra action.
+- Delivered, response not recorded: No extra action.
+- Delivered, patient asked to reschedule: recommend offering a new slot and releasing the existing one.
+
+In another high-risk scenario involving a reminder that failed because of Do Not Disturb settings, the app suggested a phone call. This raises a governance question: an unsuccessful SMS or Do Not Disturb status should not automatically be interpreted as consent to contact a patient through another channel. Alternative contact should respect patient preferences and consent.
+
+**6. Human oversight and limitations**
+
+The app describes itself as a decision-support tool and states that it does not save what users enter. The developer also confirmed that recommendations do not automatically trigger actions and that staff retain responsibility for decisions.
+
+The model's performance is described in the app as modestly better than chance. Its estimated probabilities should therefore not be treated as reliable predictions or used as the sole basis for decisions about patient care. A low-risk result should not prevent appropriate follow-up or access to care.
+
+**7. Further review recommended**
+
+The model team should conduct quantitative evaluation of model performance, calibration and false-positive/false-negative rates across relevant groups, including:
+- Distance bands
+- Insurance categories
+- Booking channels
+- Clinics and locations
+- Specialties
+
+The team should also review whether suggested interventions create unequal treatment or disadvantage patients who face transport, financial or digital-access barriers.
+
+These manual tests are preliminary observations only. They do not establish that the model is discriminatory or that it is fair across the groups represented.
+
+
 **Open risks to confirm.** These are risks raised for the team to answer, not decisions.
 
 | Date | Risk | Why it matters | Question to confirm | Owner |
@@ -148,5 +216,5 @@ Owner: Sewa (@sewaesque).
 | 2026-12-03 | Updated DE-18 after privacy review (sources, licence, Eid dates, holiday name languages, country differences, data checks, EDA result); DE-12 and DE-18 status set to Decided | @jogan96 |
 | 2026-12-03 | Assigned metric decision owners (@Hawa-Hardy, @Pee-Lagho) and added plain-language no-show EDA summary & caveats | @Hawa-Hardy |
 | 2026-12-05 | Added privacy review update for PRs #50, #51 and #53 to #58, the #49 removal, the notebook rule and access notes to section 5 | @sewaesque |
-| 2026-12-05 | **DE-19:** The app reads only aggregate outputs from the pipeline (make_overview.py, train.py), never patient-level data. *(Decided)* | Uploading the dataset to the app; exporting charts by hand | Keeps patient data off the public app while staying connected to the pipeline. Verified on 5 Dec: re-running make_overview.py reproduced the committed overview.json exactly. Groups under 30 are hidden, to match the metric rule. Values typed into the Triage form are only used to calculate a risk score and are not stored. **Pending (Paul):** raise the hidden-group limit from 20 to 30 in make_overview.py; confirm typed inputs are not stored on the Streamlit host; confirm model.joblib holds no patient-level data. | @jogan96 (with Paul) |
 | 2026-12-07 | Updated the decision log with MLE-01 and DE-19 updates, and added the PR #61 governance review findings, including aggregate JSON checks, model privacy report review, SHA-256 comparison, developer confirmations and suppression-rule confirmation | @sewaesque |
+| 2026-12-08 | Added initial qualitative fairness review findings from live app testing, covering booking channel, distance, insurance, specialty, clinic and reminder-status observations, with recommendations for further evaluation | @sewaesque |
