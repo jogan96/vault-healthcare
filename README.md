@@ -42,7 +42,14 @@ Outpatient clinics across 12 sites in 7 African cities lose capacity when patien
 
 ## The product
 
-<!-- Paul: what the Overview and Triage tabs do (2–3 lines each), plus one screenshot of each -->
+HOPES Triage is a web app with two tabs.
+
+**Overview:** a dashboard of no-shows, waits, walkouts, congestion and lab result times, with a one-line takeaway per section. Orange-red bars mark the groups that stand out.
+
+**Triage:** enter one appointment's details and click **Check risk** to see its risk tier, a suggested action, and the main factors behind the score. No names or IDs are needed, and nothing entered is saved.
+
+![Overview tab](docs/images/overview.png)
+![Triage tab](docs/images/triage.png)
 
 ## Data sources
 
@@ -144,7 +151,16 @@ This should print `Written: .../docs/schema_overview.md`.
 
 ## The model
 
-<!-- Paul: what it predicts, score (AUC 0.59), gender and age excluded (fairness check only); link to docs/model_report.md -->
+The model estimates how likely a booked appointment is to be a no-show, so staff can decide who to contact first. It supports staff decisions; it doesn't replace them.
+
+- **Method:** gradient boosting (scikit-learn `HistGradientBoostingClassifier`) with isotonic calibration, so scores read as probabilities.
+- **Risk tiers:** High = top 10% of risk scores (0.287 and above), Medium = next 20% (0.225 and above), Low = the rest. Each tier comes with a suggested action.
+- **Inputs (known at booking):** booking channel, insurance plan, distance to clinic, specialty, clinic, weekday and hour, shift, and (optional) earlier visits and no-shows.
+- **Left out on purpose:** age and gender (kept out for fairness; used only to check the model treats groups equally), roster staffing, public holidays and weather (no effect found), SMS reminder fields (incomplete records; used for suggested actions only), and anything recorded after arrival (it would give away the answer).
+- **Evaluation:** time-based split: trained on 911,980, validated on 304,007 and tested on 303,966 later appointments. Ranking score (ROC-AUC) 0.59, where 0.5 is chance; PR-AUC 0.28 against a 0.21 base rate. The top 10% of risk scores catch about 16% of no-shows, 1.6 times better than random. Accuracy is similar across gender, insurance, branch type and age bands.
+- **Main drivers:** distance (risk jumps beyond 15 km), booking channel (call centre) and payment type (self-pay).
+
+Full details: [docs/model_report.md](docs/model_report.md) · Privacy check: [docs/model_privacy_summary.md](docs/model_privacy_summary.md)
 
 ## Working with data safely
 
