@@ -40,6 +40,7 @@ Outpatient clinics across 12 sites in 7 African cities lose capacity when patien
 - **Use the triage tool daily:** flag high-risk appointments each morning so staff can follow up first.
 - **Spread the morning load:** stagger morning appointment slots, and add staff to morning shifts at urban flagship clinics.
 - **Prevent lab breakdowns:** schedule regular equipment maintenance and agree a backup plan (spare equipment or a partner lab) for when machines fail.
+- **Capture and share the right data:** check whether booking systems already store booking dates and cancellations and include them in shared data; where they don't, record them automatically for app and WhatsApp bookings and make them mandatory fields, log every SMS reminder, train call-centre and front-desk staff to record bookings consistently, and name a data owner for data quality.
 
 ## The product
 
