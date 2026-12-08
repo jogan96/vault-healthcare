@@ -15,7 +15,8 @@ if str(ROOT) not in sys.path:
 from src.features import make_X, shift_for_hour  # noqa: E402
 
 ART = HERE / "artifacts"
-TEAL, AMBER = "#2A9D8F", "#F2A541"
+TEAL, AMBER, CORAL = "#2A9D8F", "#F2A541", "#E76F51"
+ARTIFACT_FILES = ["model.joblib", "options.json", "summary.json", "metrics.json", "overview.json"]
 TIER_COLOR = {"High": "red", "Medium": "orange", "Low": "green"}
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 # What staff see for each reminder status (the codes stay the same inside the model and files)
@@ -29,7 +30,7 @@ st.set_page_config(page_title="HOPES Triage", page_icon="🩺", layout="wide")
 
 
 @st.cache_resource
-def load_artifacts():
+def load_artifacts(stamp):   # stamp = file modification times, so changed files are re-read
     def read(name):
         path = ART / name
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
@@ -37,7 +38,8 @@ def load_artifacts():
     return model, read("options.json"), read("summary.json"), read("metrics.json"), read("overview.json")
 
 
-MODEL, OPTIONS, SUMMARY, METRICS, OVERVIEW = load_artifacts()
+MODEL, OPTIONS, SUMMARY, METRICS, OVERVIEW = load_artifacts(
+    tuple((ART / n).stat().st_mtime_ns if (ART / n).exists() else 0 for n in ARTIFACT_FILES))
 if MODEL is None or OPTIONS is None:
     st.error("Model files not found in app/artifacts. Run `python src/train.py` first.")
     st.stop()
@@ -45,7 +47,7 @@ CLINICS = {c["clinic_code"]: c for c in OPTIONS["clinics"]}
 CLINIC_NAME = {code: f"{c['city']} – {code}" for code, c in CLINICS.items()}
 BASE = OPTIONS["baseline"]
 
-# ---------------------------------------------------------------- prediction
+# prediction
 FACTORS = {   # factor: (model columns it covers, how to show its value)
     "Booking channel": (["booking_channel"], lambda a: a["booking_channel"].replace("_", " ")),
     "Distance to clinic": (["distance_km"], lambda a: f"{a['distance_km']:g} km"),
@@ -119,7 +121,7 @@ def predict(a):
             "drivers": drivers(a, X, p)}
 
 
-# ---------------------------------------------------------------- charts
+# charts
 UNITS = {"pct": lambda v: f"{v * 100:.0f}%", "pct1": lambda v: f"{v * 100:.1f}%", "min": lambda v: f"{v:.0f} min",
          "hours": lambda v: f"{v:.1f} h", "hours2": lambda v: f"{v:.2f} h", "num": lambda v: f"{v:.1f}",
          "count": lambda v: f"{v:,.0f}", "imp": lambda v: f"{v:.3f}"}
@@ -138,7 +140,7 @@ def draw(fig, height):
     st.plotly_chart(fig, config={"displayModeBar": False})
 
 
-def bars(title, items, unit="num", series=None):
+def bars(title, items, unit="num", series=None, highlight=False):
     """Horizontal bars. items = [[label, value]]; for grouped bars value is a list, one entry per series name."""
     st.markdown(f"**{title}**")
     if not items:
@@ -154,7 +156,11 @@ def bars(title, items, unit="num", series=None):
     else:
         df = pd.DataFrame({"label": [pretty(i[0]) for i in items], "value": [i[1] for i in items]})
         df["text"] = df["value"].map(lambda v: fmt(unit, v))
-        fig = px.bar(df, x="value", y="label", orientation="h", text="text", color_discrete_sequence=[TEAL])
+        # a bar "stands out" when it is at least 15% above the average bar of its chart
+        df["stands out"] = ["yes" if highlight and len(df) > 1 and v >= 1.15 * df["value"].mean() else "no" for v in df["value"]]
+        fig = px.bar(df, x="value", y="label", orientation="h", text="text", color="stands out",
+                     color_discrete_map={"no": TEAL, "yes": CORAL})
+        fig.update_layout(showlegend=False)
         height = 50 + 32 * len(df)
     fig.update_traces(textposition="outside", cliponaxis=False)
     fig.update_xaxes(visible=False)
@@ -179,13 +185,15 @@ def chart(c):
     elif c.get("type") == "grouped":
         bars(c["title"], c["items"], unit, c["series"])
     else:
-        bars(c["title"], c["items"], unit)
+        bars(c["title"], c["items"], unit, highlight=True)
 
 
 def cards(pairs):
-    """Big numbers with a caption, four per row. pairs = [(value text, caption)]."""
-    for start in range(0, len(pairs), 4):
-        for col, (value, caption) in zip(st.columns(4), pairs[start:start + 4]):
+    """Big numbers with a caption, in even rows (3 per row for 6 or 9 cards, 4 + 3 for 7). pairs = [(value, caption)]."""
+    rows = -(-len(pairs) // 4)
+    per_row = -(-len(pairs) // rows)
+    for start in range(0, len(pairs), per_row):
+        for col, (value, caption) in zip(st.columns(per_row), pairs[start:start + per_row]):
             col.markdown(f"## {value}")
             col.caption(caption)
 
@@ -197,7 +205,7 @@ def two_columns(charts):
                 c()
 
 
-# ---------------------------------------------------------------- page
+# page
 st.title("HOPES Triage")
 st.caption("Healthcare Outpatient Prediction & Evaluation Support · Decision support only. "
            "This app does not save what you enter.")
@@ -206,8 +214,11 @@ tab_overview, tab_triage = st.tabs(["Overview", "Triage"])
 with tab_overview:
     if OVERVIEW and OVERVIEW.get("sections"):
         cards([(fmt(s["unit"], s["value"]), s["label"]) for s in OVERVIEW["stats"]])
+        st.caption("Orange-red bars stand out: they are at least 15% above the average of the bars in that chart.")
         for sec in OVERVIEW["sections"]:
             st.markdown(f"### {sec['title']}")
+            if sec.get("takeaway"):
+                st.markdown(f"**Takeaway:** {sec['takeaway']}")
             if sec.get("note"):
                 st.caption(sec["note"])
             two_columns([lambda c=c: chart(c) for c in sec["charts"]])

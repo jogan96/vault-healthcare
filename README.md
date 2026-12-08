@@ -36,7 +36,7 @@ Outpatient clinics across 12 sites in 7 African cities lose capacity when patien
 - **Support patients who live far away:** call them before their appointment, or offer telehealth follow-ups where suitable.
 - **Confirm call-centre bookings:** add a confirmation step or follow-up call for appointments booked by phone.
 - **Test shorter reminder timing:** trial reminders sent 24–48 hours ahead instead of 72, and compare no-show rates.
-**Make it easy to cancel or reschedule:** let patients reply to the SMS reminder (or call a simple line) to cancel or move their appointment, so the slot can be offered to someone else.
+- **Make it easy to cancel or reschedule:** let patients reply to the SMS reminder (or call a simple line) to cancel or move their appointment, so the slot can be offered to someone else.
 - **Use the triage tool daily:** flag high-risk appointments each morning so staff can follow up first.
 - **Spread the morning load:** stagger morning appointment slots, and add staff to morning shifts at urban flagship clinics.
 - **Prevent lab breakdowns:** schedule regular equipment maintenance and agree a backup plan (spare equipment or a partner lab) for when machines fail.
@@ -148,7 +148,20 @@ This should print `Written: .../docs/schema_overview.md`.
 
 ## Run the app locally
 
-<!-- Hawa (with Paul): once the Streamlit app is merged -->
+Complete the **Setup** steps first (with `.venv` activated). The app uses the files already in `app/artifacts/`, so you don't need the data files to run it.
+
+1. From the repo folder, run:
+
+   ```
+   python -m streamlit run app/streamlit_app.py
+   ```
+
+2. The app opens in your browser, usually at `http://localhost:8501`.
+3. To stop it, press `Ctrl + C` in the terminal.
+
+> **First-time Streamlit setup:** you may be asked for your email. Just press Enter to skip.
+
+> **Troubleshooting:** if you see a "module not found" error, run `pip install -r requirements.txt` (Python 3.10 to 3.12).
 
 ## The model
 
