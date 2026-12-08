@@ -254,7 +254,7 @@ git push -u origin your-task-name
 | Hawa | Data Analyst (No-shows) and Repository Manager | [@Hawa-Hardy](https://github.com/Hawa-Hardy) |
 | Stella | Data Analyst (Operations) and Video Lead | [@Pee-Lagho](https://github.com/Pee-Lagho) |
 | Sewa | AI Governance, Privacy and Fairness; Decision Log Owner | [@sewaesque](https://github.com/sewaesque) |
-| Paul | AI Scientist (Prototype and Model) | [@Emakporpaul](https://github.com/Emakporpaul) |
+| Paul | Machine Learning Engineer (Prototype and Model) | [@Emakporpaul](https://github.com/Emakporpaul) |
 
 ## Credits and licences
 
