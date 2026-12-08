@@ -177,7 +177,7 @@ The analysis dataset combines `patient_id` with age, gender, city, distance and 
 - **A stronger model:** add booking lead time, cancellation history and full visit history as inputs.
 - **Weather forecasts:** use a forecast feed so upcoming appointments can be scored with expected weather.
 - **Automatic refresh:** connect the pipeline to the live clinic database and run it on a schedule, so the app stays up to date.
-- **Daily risk list:** connected securely to the clinic's booking system, rank each day's appointments by no-show risk, with filters by clinic and date, so staff know who to contact first.
+- **Daily risk list:** connected securely to the clinic's booking system, rank each day's appointments by no-show risk, with filters by clinic and date, so staff know who to contact first. This would need data minimisation (only the fields the model uses), role-based access, patient privacy and consent safeguards, and staff making the final decision on any follow-up.
 
 
 ## Team workflow
