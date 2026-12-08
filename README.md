@@ -173,7 +173,7 @@ The analysis dataset combines `patient_id` with age, gender, city, distance and 
 
 ## Privacy, ethics and fairness
 
-<!-- Sewa: add one line on the fairness review once it's done -->
+HOPES Triage was built privacy-first and is suitable as a demonstration on the case-study data. Its main remaining risks are proxy bias (insurance plan and distance may reflect income or location), over-reliance on a model that is only modestly accurate, and the small re-identification risk of any model trained on patient data. These are managed by keeping staff in charge of every decision, offering only supportive actions, and publishing aggregates only; any real-world use would need patient consent, access controls and ongoing fairness monitoring.
 
 ## Limitations
 
@@ -185,8 +185,6 @@ The analysis dataset combines `patient_id` with age, gender, city, distance and 
 - **Modest model score.** The risk model is only modestly better than chance (AUC 0.59). It supports staff decisions but shouldn't replace them.
 - **Small groups hidden.** Groups with fewer than 30 appointments are hidden in the app to protect privacy, so some clinic-level detail isn't shown.
 
-<!-- Team: add any limitations you found in your own work -->
-
 ## Future improvements
 
 - **Better data from clinics:** record cancellations as a separate status, and record the date each appointment was booked.
@@ -194,6 +192,7 @@ The analysis dataset combines `patient_id` with age, gender, city, distance and 
 - **Weather forecasts:** use a forecast feed so upcoming appointments can be scored with expected weather.
 - **Automatic refresh:** connect the pipeline to the live clinic database and run it on a schedule, so the app stays up to date.
 - **Daily risk list:** connected securely to the clinic's booking system, rank each day's appointments by no-show risk, with filters by clinic and date, so staff know who to contact first. This would need data minimisation (only the fields the model uses), role-based access, patient privacy and consent safeguards, and staff making the final decision on any follow-up.
+- **Richer dashboard:** show the number of appointments behind each percentage, and add filters by clinic, date range and specialty, so managers can see the scale and focus on their own clinic.
 
 
 ## Team workflow
