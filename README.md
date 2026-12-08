@@ -16,7 +16,7 @@ Outpatient clinics across 12 sites in 7 African cities lose capacity when patien
 
 ## Key findings
 
-**No-shows** (Hawa, `docs/noshow_eda_report.md`)
+**No-shows** (`docs/noshow_eda_report.md`)
 
 - **About 1 in 5 booked appointments is a no-show** (21.2%, walk-ins excluded).
 - **Distance matters most.** Patients living more than 15 km away miss about 31% of appointments, compared with about 19% for those closer.
@@ -25,7 +25,7 @@ Outpatient clinics across 12 sites in 7 African cities lose capacity when patien
 - **Reminder timing:** SMS reminders sent 72 hours ahead are linked to a higher no-show rate (25.4%).
 - **No clear effect** from public holidays or rainy days, or from whether an SMS was delivered.
 
-**Operations** (Stella)
+**Operations**
 - **Morning rush:** waiting times roughly double during morning shifts, especially at urban flagship clinics, and more patients leave without being seen.
 - **Lab delays:** during analyser downtime, lab results take about three times longer (typically 37 min normally vs 112 min during downtime). This happens across all clinic tiers and specialties.
 - **Kiosk verification** doesn't affect waiting time (checked with both the median and the 90th percentile).
@@ -87,6 +87,42 @@ Run these scripts in order from the repo root (for example, `python src/ingest.p
 Re-running the pipeline refreshes every number in the app.
 
 Column descriptions are in `docs/data_dictionary.md`. Decisions are in `DECISION_LOG.md`.
+
+## The model
+
+The model estimates how likely a booked appointment is to be a no-show, so staff can decide who to contact first. It supports staff decisions; it doesn't replace them.
+
+- **Method:** gradient boosting (scikit-learn `HistGradientBoostingClassifier`) with isotonic calibration, so scores read as probabilities.
+- **Risk tiers:** High = top 10% of risk scores (0.287 and above), Medium = next 20% (0.225 and above), Low = the rest. Each tier comes with a suggested action.
+- **Inputs (known at booking):** booking channel, insurance plan, distance to clinic, specialty, clinic, weekday and hour, shift, and (optional) earlier visits and no-shows.
+- **Left out on purpose:** age and gender (kept out for fairness; used only to check the model treats groups equally), roster staffing, public holidays and weather (no effect found), SMS reminder fields (incomplete records; used for suggested actions only), and anything recorded after arrival (it would give away the answer).
+- **Evaluation:** time-based split: trained on 911,980, validated on 304,007 and tested on 303,966 later appointments. Ranking score (ROC-AUC) 0.59, where 0.5 is chance; PR-AUC 0.28 against a 0.21 base rate. The top 10% of risk scores catch about 16% of no-shows, 1.6 times better than random. Accuracy is similar across gender, insurance, branch type and age bands.
+- **Main drivers:** distance (risk jumps beyond 15 km), booking channel (call centre) and payment type (self-pay).
+
+Full details: [docs/model_report.md](docs/model_report.md) · Privacy check: [docs/model_privacy_summary.md](docs/model_privacy_summary.md)
+
+## Limitations
+
+- **No cancelled status.** The data doesn't separate cancellations from no-shows, so some "no-shows" may have been cancelled in advance.
+- **No booking date.** We can't measure how far ahead appointments were booked (lead time), which is a known driver of no-shows.
+- **Limited SMS records.** Only about 16% of appointments have an SMS record. A missing record is treated as "no reminder sent" (DE-12).
+- **Estimated holiday dates.** Eid dates are estimated from the lunar calendar and can differ by a day between countries.
+- **Approximate weather.** One weather point per city, and rainy days may be over-counted.
+- **Modest model score.** The risk model is only modestly better than chance (AUC 0.59). It supports staff decisions but shouldn't replace them.
+- **Small groups hidden.** Groups with fewer than 30 appointments are hidden in the app to protect privacy, so some clinic-level detail isn't shown.
+
+## Future improvements
+
+- **Better data from clinics:** record cancellations as a separate status, and record the date each appointment was booked.
+- **A stronger model:** add booking lead time, cancellation history and full visit history as inputs.
+- **Weather forecasts:** use a forecast feed so upcoming appointments can be scored with expected weather.
+- **Automatic refresh:** connect the pipeline to the live clinic database and run it on a schedule, so the app stays up to date.
+- **Daily risk list:** connected securely to the clinic's booking system, rank each day's appointments by no-show risk, with filters by clinic and date, so staff know who to contact first. This would need data minimisation (only the fields the model uses), role-based access, patient privacy and consent safeguards, and staff making the final decision on any follow-up.
+- **Richer dashboard:** show the number of appointments behind each percentage, and add filters by clinic, date range and specialty, so managers can see the scale and focus on their own clinic.
+
+## Privacy, ethics and fairness
+
+HOPES Triage was built privacy-first and is suitable as a demonstration on the case-study data. Its main remaining risks are proxy bias (insurance plan and distance may reflect income or location), over-reliance on a model that is only modestly accurate, and the small re-identification risk of any model trained on patient data. These are managed by keeping staff in charge of every decision, offering only supportive actions, and publishing aggregates only; any real-world use would need patient consent, access controls and ongoing fairness monitoring.
 
 ## Repository structure
 
@@ -164,19 +200,6 @@ Complete the **Setup** steps first (with `.venv` activated). The app uses the fi
 
 > **Troubleshooting:** if you see a "module not found" error, run `pip install -r requirements.txt` (Python 3.10 to 3.12).
 
-## The model
-
-The model estimates how likely a booked appointment is to be a no-show, so staff can decide who to contact first. It supports staff decisions; it doesn't replace them.
-
-- **Method:** gradient boosting (scikit-learn `HistGradientBoostingClassifier`) with isotonic calibration, so scores read as probabilities.
-- **Risk tiers:** High = top 10% of risk scores (0.287 and above), Medium = next 20% (0.225 and above), Low = the rest. Each tier comes with a suggested action.
-- **Inputs (known at booking):** booking channel, insurance plan, distance to clinic, specialty, clinic, weekday and hour, shift, and (optional) earlier visits and no-shows.
-- **Left out on purpose:** age and gender (kept out for fairness; used only to check the model treats groups equally), roster staffing, public holidays and weather (no effect found), SMS reminder fields (incomplete records; used for suggested actions only), and anything recorded after arrival (it would give away the answer).
-- **Evaluation:** time-based split: trained on 911,980, validated on 304,007 and tested on 303,966 later appointments. Ranking score (ROC-AUC) 0.59, where 0.5 is chance; PR-AUC 0.28 against a 0.21 base rate. The top 10% of risk scores catch about 16% of no-shows, 1.6 times better than random. Accuracy is similar across gender, insurance, branch type and age bands.
-- **Main drivers:** distance (risk jumps beyond 15 km), booking channel (call centre) and payment type (self-pay).
-
-Full details: [docs/model_report.md](docs/model_report.md) · Privacy check: [docs/model_privacy_summary.md](docs/model_privacy_summary.md)
-
 ## Working with data safely
 
 The analysis dataset combines `patient_id` with age, gender, city, distance and specialty, so it could help identify patients. Data is never committed to this repository.
@@ -185,30 +208,6 @@ The analysis dataset combines `patient_id` with age, gender, city, distance and 
 - Clear notebook outputs before committing, or only show counts and charts, never raw rows.
 - Before every commit, run `git status` and check no `.csv` or `.parquet` files are listed.
 - Share data only through the team's restricted Google Drive.
-
-## Privacy, ethics and fairness
-
-HOPES Triage was built privacy-first and is suitable as a demonstration on the case-study data. Its main remaining risks are proxy bias (insurance plan and distance may reflect income or location), over-reliance on a model that is only modestly accurate, and the small re-identification risk of any model trained on patient data. These are managed by keeping staff in charge of every decision, offering only supportive actions, and publishing aggregates only; any real-world use would need patient consent, access controls and ongoing fairness monitoring.
-
-## Limitations
-
-- **No cancelled status.** The data doesn't separate cancellations from no-shows, so some "no-shows" may have been cancelled in advance.
-- **No booking date.** We can't measure how far ahead appointments were booked (lead time), which is a known driver of no-shows.
-- **Limited SMS records.** Only about 16% of appointments have an SMS record. A missing record is treated as "no reminder sent" (DE-12).
-- **Estimated holiday dates.** Eid dates are estimated from the lunar calendar and can differ by a day between countries.
-- **Approximate weather.** One weather point per city, and rainy days may be over-counted.
-- **Modest model score.** The risk model is only modestly better than chance (AUC 0.59). It supports staff decisions but shouldn't replace them.
-- **Small groups hidden.** Groups with fewer than 30 appointments are hidden in the app to protect privacy, so some clinic-level detail isn't shown.
-
-## Future improvements
-
-- **Better data from clinics:** record cancellations as a separate status, and record the date each appointment was booked.
-- **A stronger model:** add booking lead time, cancellation history and full visit history as inputs.
-- **Weather forecasts:** use a forecast feed so upcoming appointments can be scored with expected weather.
-- **Automatic refresh:** connect the pipeline to the live clinic database and run it on a schedule, so the app stays up to date.
-- **Daily risk list:** connected securely to the clinic's booking system, rank each day's appointments by no-show risk, with filters by clinic and date, so staff know who to contact first. This would need data minimisation (only the fields the model uses), role-based access, patient privacy and consent safeguards, and staff making the final decision on any follow-up.
-- **Richer dashboard:** show the number of appointments behind each percentage, and add filters by clinic, date range and specialty, so managers can see the scale and focus on their own clinic.
-
 
 ## Team workflow
 
