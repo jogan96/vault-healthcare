@@ -8,7 +8,7 @@ Decision-support tool for outpatient clinics: understanding no-shows, waiting-ro
 
 - **Live app:** [HOPES Triage](https://hopes-triage.streamlit.app/). It may take a minute to wake up if nobody has used it recently.
 - **Key findings report (5 slides):** [docs/findings_report.pdf](docs/findings_report.pdf)
-<!-- Stella: walkthrough video link -->
+- **Walkthrough video:** [Watch the video](https://drive.google.com/file/d/1bWvDl8I-1SCJWUJtszqtXS3c9CNIQwwN/view?usp=sharing)
 
 ## The problem
 
@@ -18,18 +18,20 @@ Outpatient clinics across 12 sites in 7 African cities lose capacity when patien
 
 **No-shows** (`docs/noshow_eda_report.md`)
 
-- **About 1 in 5 booked appointments is a no-show** (21.2%, walk-ins excluded).
-- **Distance matters most.** Patients living more than 15 km away miss about 31% of appointments, compared with about 19% for those closer.
-- **Booking channel:** appointments booked through the call centre have the highest no-show rate (26.2%).
-- **Payment:** self-pay patients miss more often (24.9%).
-- **Reminder timing:** SMS reminders sent 72 hours ahead are linked to a higher no-show rate (25.4%).
-- **No clear effect** from public holidays or rainy days, or from whether an SMS was delivered.
+- **About 1 in 5 booked appointments is a no-show:** 21.2%, or about 322,700 of 1,519,953 booked appointments (walk-ins excluded).
+- **Distance matters most:** patients living more than 15 km away miss about 31% of appointments, compared with about 19% for those closer.
+- **Booking channel:** call-centre bookings have the highest no-show rate (26.2%), compared with about 19% for the app and WhatsApp.
+- **Payment:** self-pay patients miss 24.9%, compared with about 20% for patients with insurance or the national scheme.
+- **Reminder timing:** reminders sent 72 hours ahead are linked to more no-shows (25.4%) than those sent 2–48 hours ahead (about 16%). Only about 16% of appointments have an SMS record, so this is a pattern, not proof.
+- **No clear effect:** day of the week, public holidays, rainy days. No-show rates were also about the same whether an SMS reminder was delivered or not (about 17%).
 
 **Operations**
-- **Morning rush:** waiting times roughly double during morning shifts, especially at urban flagship clinics, and more patients leave without being seen.
+
+- **Waits overall:** the typical wait before seeing a doctor is 65 min, and 9 in 10 patients wait less than 111 min.
+- **Morning rush:** at urban flagship clinics, the morning shift wait is nearly double (90 min vs 47–51 min at other branches and shifts), and 88% of all walkouts (patients who leave without being seen) happen there: 9,069 of 10,335.
 - **Lab delays:** during analyser downtime, lab results take about three times longer (typically 37 min normally vs 112 min during downtime). This happens across all clinic tiers and specialties.
-- **Kiosk verification** doesn't affect waiting time (checked with both the median and the 90th percentile).
-- **No clear effect** from weather or public holidays on waiting time.
+- **Kiosk queues:** 25% of kiosk check-ins go over the queue threshold (62,212 of 249,457), but this isn't linked to longer waits. Kiosk data covers 12% of visits.
+- **No effect on waits:** insurance (HMO) verification at the kiosk, weather and public holidays.
 
 ## Recommendations
 
