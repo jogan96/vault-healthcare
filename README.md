@@ -101,7 +101,8 @@ The model estimates how likely a booked appointment is to be a no-show, so staff
 - **Evaluation:** time-based split: trained on 911,980, validated on 304,007 and tested on 303,966 later appointments. Ranking score (ROC-AUC) 0.59, where 0.5 is chance; PR-AUC 0.28 against a 0.21 base rate. The top 10% of risk scores catch about 16% of no-shows, 1.6 times better than random. Accuracy is similar across gender, insurance, branch type and age bands.
 - **Main drivers:** distance (risk jumps beyond 15 km), booking channel (call centre) and payment type (self-pay).
 
-Full details: [docs/model_report.md](docs/model_report.md) · Privacy check: [docs/model_privacy_summary.md](docs/model_privacy_summary.md)
+Full details: [docs/model_report.md](docs/model_report.md) 
+Privacy check: [docs/model_privacy_summary.md](docs/model_privacy_summary.md)
 
 ## Limitations
 
