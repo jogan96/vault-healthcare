@@ -120,9 +120,24 @@ Full details: [docs/model_report.md](docs/model_report.md) · Privacy check: [do
 - **Daily risk list:** connected securely to the clinic's booking system, rank each day's appointments by no-show risk, with filters by clinic and date, so staff know who to contact first. This would need data minimisation (only the fields the model uses), role-based access, patient privacy and consent safeguards, and staff making the final decision on any follow-up.
 - **Richer dashboard:** show the number of appointments behind each percentage, and add filters by clinic, date range and specialty, so managers can see the scale and focus on their own clinic.
 
+
 ## Privacy, ethics and fairness
 
-HOPES Triage was built privacy-first and is suitable as a demonstration on the case-study data. Its main remaining risks are proxy bias (insurance plan and distance may reflect income or location), over-reliance on a model that is only modestly accurate, and the small re-identification risk of any model trained on patient data. These are managed by keeping staff in charge of every decision, offering only supportive actions, and publishing aggregates only; any real-world use would need patient consent, access controls and ongoing fairness monitoring.
+HOPES Triage is a decision-support prototype built using the DaAI Build Lab case-study data. The app does not require patient names or IDs when checking an appointment's risk, and user-entered information is not saved. The underlying data files are kept in the team's restricted Google Drive and are not committed to GitHub. Aggregate groups with fewer than 30 appointments are hidden in the app.
+
+The model uses factors such as booking channel, insurance plan and distance to clinic, which may reflect wider socioeconomic differences. Its predictive performance is modest (ROC-AUC 0.59), so risk scores should support staff judgement, not determine whether a patient receives care.
+
+
+### Initial qualitative fairness review
+
+Live-app testing examined how booking channel, distance, insurance type, specialty, clinic and reminder status affected predicted risk scores. Booking channel and distance produced noticeable changes in some scenarios, while the limited specialty and clinic comparisons did not establish consistent patterns.
+
+This was an exploratory review, not a formal statistical fairness audit. Further evaluation should examine model performance, false positives and false negatives across relevant patient groups and clinic settings.
+
+Any real-world deployment would require appropriate access controls, patient privacy and consent safeguards, ongoing fairness monitoring and human oversight.
+
+See [DECISION_LOG.md](DECISION_LOG.md) for detailed findings.
+
 
 ## Repository structure
 
